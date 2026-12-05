@@ -76,7 +76,7 @@ main{position:relative;z-index:1}
 .pagegl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .gl-page .bgfx{display:block;visibility:hidden}
 .gl-page img[data-smudge]{visibility:hidden}
-.gl-page .work .frame{background:none}.gl-page .work .frame::after{display:none}
+.gl-page .book{background:none}
 .hero video.art.on{opacity:.65}
 /* 물방울 사이 작업 영상: 물결이 퍼질 때 서서히 떠오르고, 다음 물방울로 서서히 녹아듦 */
 .hero video.art{inset:auto;left:50%;top:45%;width:min(94vw,1680px);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);object-fit:cover;
@@ -127,15 +127,22 @@ main{position:relative;z-index:1}
 .step .num{font-family:"Inter Tight";font-weight:200;color:var(--peach);margin-right:.35em}
 .step small{display:block;font-size:.4em;font-weight:300;color:var(--mist);margin-top:12px;letter-spacing:.02em}
 .process header p{margin:0;color:rgb(233 236 223/.78);max-width:34em}
-.works{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start}
-.work{margin:0}
-.work .frame{position:relative;border-radius:2px;overflow:hidden;background:var(--moss)}
-.work .frame::after{content:"";position:absolute;inset:0;filter:url(#paint)}
-.w1{grid-column:1/6}.w1 .frame{aspect-ratio:4/5}
-.w2{grid-column:7/13;margin-top:18%}.w2 .frame{aspect-ratio:3/2}
-.w3{grid-column:4/9;margin-top:-4%}.w3 .frame{aspect-ratio:1}
-.work .frame img{display:block;width:100%;height:100%;object-fit:cover}
-.work figcaption{font-size:13px;color:rgb(201 213 181/.65);margin-top:10px;display:flex;justify-content:space-between;gap:12px}
+/* 책장 — 정방형 프레임을 가로로 1.5배(3:2). 칸 5개가 간격을 두고 나뉘고, 책을 고르듯 한 칸을 고르면 넓게 펼쳐짐 */
+.shelfwrap{max-width:1240px;margin:0 auto}
+.shelf{--board:#0f1f17;display:flex;gap:14px;width:min(100%,112svh,1180px);aspect-ratio:3/2;margin:0 auto;padding:7px;list-style:none}
+.shelf li{display:flex;flex:1 1 0;transition:flex-grow .75s cubic-bezier(.3,.7,.2,1)}
+.book{position:relative;flex:1;display:block;padding:0;border:0;border-radius:1px;cursor:pointer;color:inherit;font:inherit;text-align:left;overflow:hidden;
+  background:var(--moss);box-shadow:0 0 0 7px var(--board),inset 0 14px 22px -10px rgb(0 0 0/.55),inset 0 -6px 14px -8px rgb(0 0 0/.4)}
+.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.book .spine{position:absolute;left:10px;top:14px;writing-mode:vertical-rl;font-size:13px;letter-spacing:.08em;color:rgb(233 236 223/.82);text-shadow:0 1px 8px rgb(0 0 0/.5);white-space:nowrap;transition:opacity .4s}
+.book .spine b{font-family:"Inter Tight";font-weight:300;margin-bottom:10px;color:var(--peach);text-orientation:upright;letter-spacing:-.05em}
+.shelf li:has(.book:hover),.shelf li:has(.book:focus-visible),.shelf li:has(.book.on){flex-grow:3}
+.book:hover img,.book:focus-visible img,.book.on img{transform:translateY(-6px) scale(1.02)}
+.book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
+.shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
+.shelfcap b{font-weight:400;color:var(--paper)}
+@media(max-width:760px){.shelf{gap:10px;padding:5px}.book{box-shadow:0 0 0 5px var(--board),inset 0 10px 16px -8px rgb(0 0 0/.55)}.book .spine{left:6px;font-size:12px}.shelf li:has(.book.on){flex-grow:3.4}}
+@media(prefers-reduced-motion:reduce){.shelf li,.book img{transition:none}}
 .next{max-width:1240px;margin:clamp(48px,10vh,110px) auto 0;padding-top:26px;display:flex;justify-content:space-between;gap:16px;color:rgb(233 236 223/.4);font-size:15px}
 .next b{font-weight:300;color:rgb(233 236 223/.6)}
 
@@ -145,7 +152,6 @@ main{position:relative;z-index:1}
   .roof{width:max(200vw,780px)}
   .intro{margin-top:-10px}
   .process>header{grid-template-columns:1fr}
-  .w1,.w2,.w3{grid-column:1/-1;margin-top:0}
 }
 @media(prefers-reduced-motion:reduce){
   .art,.hero{transition:none}
@@ -224,10 +230,15 @@ main{position:relative;z-index:1}
       </div>
       <p>감정이 처음 떠오르는 순간을 붙잡는 단계. 피하지 않고 바라보는 작업들이 이곳에 놓입니다.</p>
     </header>
-    <div class="works">
-      <figure class="work w1"><div class="frame"><img src="work1.jpg" alt="작품 이미지 자리 (세로형)" data-smudge loading="lazy" decoding="async"></div><figcaption><span>작품 이미지 자리</span><span>세로형</span></figcaption></figure>
-      <figure class="work w2"><div class="frame"><img src="work2.jpg" alt="작품 이미지 자리 (가로형)" data-smudge loading="lazy" decoding="async"></div><figcaption><span>작품 이미지 자리</span><span>가로형</span></figcaption></figure>
-      <figure class="work w3"><div class="frame"><img src="work3.jpg" alt="작품 이미지 자리 (정방형)" data-smudge loading="lazy" decoding="async"></div><figcaption><span>작품 이미지 자리</span><span>정방형</span></figcaption></figure>
+    <div class="shelfwrap">
+      <ul class="shelf" id="shelf" aria-label="포착 — 작품 5점. 한 칸을 고르면 넓게 펼쳐집니다">
+        <li><button class="book" type="button" aria-describedby="shelfcap" data-title="작품 이미지 자리 1" data-meta="연도 · 매체 · 크기"><img src="shelf1.jpg" alt="작품 이미지 자리 1" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 1</span></button></li>
+        <li><button class="book" type="button" aria-describedby="shelfcap" data-title="작품 이미지 자리 2" data-meta="연도 · 매체 · 크기"><img src="shelf2.jpg" alt="작품 이미지 자리 2" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 2</span></button></li>
+        <li><button class="book" type="button" aria-describedby="shelfcap" data-title="작품 이미지 자리 3" data-meta="연도 · 매체 · 크기"><img src="shelf3.jpg" alt="작품 이미지 자리 3" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 3</span></button></li>
+        <li><button class="book" type="button" aria-describedby="shelfcap" data-title="작품 이미지 자리 4" data-meta="연도 · 매체 · 크기"><img src="shelf4.jpg" alt="작품 이미지 자리 4" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 4</span></button></li>
+        <li><button class="book" type="button" aria-describedby="shelfcap" data-title="작품 이미지 자리 5" data-meta="연도 · 매체 · 크기"><img src="shelf5.jpg" alt="작품 이미지 자리 5" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 5</span></button></li>
+      </ul>
+      <p class="shelfcap" id="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
     </div>
     <div class="next"><span><b>II 비틀기</b> · 균열</span><span class="en">다음 섹션에서 이어집니다</span></div>
   </section>
@@ -544,6 +555,27 @@ main{position:relative;z-index:1}
     document.documentElement.classList.add('gl-page');start();
     addEventListener('pagehide',()=>F.del());
   })();
+}
+</script>
+<script>
+/* 책장: 마우스를 올리거나 포커스·탭하면 그 칸이 펼쳐지고 아래 캡션이 바뀜. ←/→ 키로 이동 */
+{
+  const shelf=document.getElementById('shelf'),cap=document.getElementById('shelfcap'),books=[...shelf.querySelectorAll('.book')];
+  const idle=cap.innerHTML;
+  const show=b=>{ if(!b){cap.innerHTML=idle;return;} const i=books.indexOf(b);
+    cap.innerHTML='';const l=document.createElement('span'),r=document.createElement('span'),t=document.createElement('b');
+    t.textContent=b.dataset.title;l.append(t,document.createTextNode(' · '+b.dataset.meta));r.textContent=(i+1)+' / '+books.length;cap.append(l,r); };
+  const current=()=>books.find(b=>b.classList.contains('on'));
+  books.forEach((b,i)=>{
+    b.addEventListener('pointerenter',()=>show(b));
+    b.addEventListener('focus',()=>show(b));
+    b.addEventListener('click',()=>{const on=!b.classList.contains('on');books.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');});
+      if(on){b.classList.add('on');b.setAttribute('aria-pressed','true');}show(on?b:null);});
+    b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
+    b.setAttribute('aria-pressed','false');
+  });
+  shelf.addEventListener('pointerleave',()=>show(current()));
+  shelf.addEventListener('focusout',e=>{if(!shelf.contains(e.relatedTarget))show(current());});
 }
 </script>
 </body>
