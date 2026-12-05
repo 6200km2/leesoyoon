@@ -291,6 +291,27 @@ main{position:relative;z-index:1}
   const split=document.getElementById('split');
   const seg=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
   const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  /* Detox ↔ Decoding: 가운데에서 함께 떠오른 뒤, 시간에 따라 자연스럽게 가장자리로 벌어짐 */
+  const sp={v:0,to:0,from:0,t0:0,run:false};
+  const DUR=3200, io3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const paint=v=>{
+    const e=io3(Math.min(1,Math.max(0,(v-.12)/.88)));      // 처음 잠깐은 가운데에 머물며 나타남
+    split.style.setProperty('--wo',Math.min(1,v/.18).toFixed(3));
+    wl.style.transform=`translateX(${dl*(1-e)}px)`;
+    wr.style.transform=`translateX(${-dr*(1-e)}px)`;
+    pair.style.setProperty('--p',e.toFixed(3));
+  };
+  const splitTo=to=>{
+    if(sp.to===to) return; sp.to=to; sp.from=sp.v; sp.t0=performance.now();
+    if(still){ sp.v=to; paint(to); return; }
+    if(sp.run) return; sp.run=true;
+    const tick=now=>{
+      const k=Math.min(1,Math.max(0,(now-sp.t0)/(DUR*Math.max(.25,Math.abs(sp.to-sp.from)))));
+      sp.v=sp.from+(sp.to-sp.from)*k; paint(sp.v);
+      if(k<1) requestAnimationFrame(tick); else sp.run=false;
+    };
+    requestAnimationFrame(tick);
+  };
   const update=()=>{
     const vh=innerHeight, R=scrolly.getBoundingClientRect();
     // 기와 장면이 끝나 화면 위로 올라가기 시작할 때부터 배경이 서서히 나타남
@@ -307,11 +328,8 @@ main{position:relative;z-index:1}
     split.style.setProperty('--ko',k.toFixed(3));
     split.style.setProperty('--so',k.toFixed(3));
     split.style.setProperty('--ty',((1-k)*24).toFixed(1)+'px');
-    const w=seg(p,.58,.86), e=1-Math.pow(1-w,3);  // 가운데에서 가장자리로
-    split.style.setProperty('--wo',Math.min(1,w*3).toFixed(3));
-    wl.style.transform=`translateX(${dl*(1-e)}px)`;
-    wr.style.transform=`translateX(${-dr*(1-e)}px)`;
-    pair.style.setProperty('--p',e.toFixed(3));
+    splitTo(p>=.58?1:0);                          // 지점에 닿으면 스스로 천천히 벌어짐 (스크롤 양과 무관)
+    paint(sp.v);
   };
   const ro=new ResizeObserver(measure); ro.observe(pair);
   const top=document.querySelector('.top');
