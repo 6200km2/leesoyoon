@@ -152,14 +152,14 @@ main{position:relative;z-index:1}
 html.veiled .top{opacity:.6}
 .shelfwrap.open{position:relative;z-index:31}
 .shelfwrap .shelf{transition:opacity 1.4s ease,filter 1.4s ease}
-.shelfwrap.open .shelf{opacity:.45;filter:saturate(.2) brightness(.7)}
+.shelfwrap.open .shelf{opacity:.3;filter:saturate(.2) brightness(.7)}
 .shelfwrap .stagehd,.shelfwrap .hint{transition:opacity 1s}
 .shelfwrap.open .stagehd,.shelfwrap.open .hint{opacity:.5}
 .lift{position:absolute;top:0;left:0;margin:0;z-index:2}
 .lift img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
-          mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
-.lift::before{content:"";position:absolute;inset:-6%;z-index:-1;background:radial-gradient(closest-side,rgb(77 119 108/.22),transparent 100%);filter:blur(18px);pointer-events:none}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-composite:source-in;
+          mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent);mask-composite:intersect}
+.lift::before{content:"";position:absolute;inset:-3%;z-index:-1;background:radial-gradient(closest-side,rgb(77 119 108/.22),transparent 100%);filter:blur(9px);pointer-events:none}
 .lift .vclose{position:absolute;top:-44px;right:-6px;width:44px;height:44px;border:0;background:none;color:var(--paper);font:200 34px/1 "Inter Tight",sans-serif;cursor:pointer;opacity:0;transition:opacity .6s ease}
 .lift.ready .vclose{opacity:.85}
 .lift .vclose:hover,.lift .vclose:focus-visible{opacity:1;outline:1px solid rgb(201 213 181/.5);outline-offset:-4px}
@@ -581,7 +581,7 @@ html.veiled .top{opacity:.6}
             float mh=x<.04||x>.96?0.:x<.30?(x-.04)/.26:x>.70?(.96-x)/.26:1.;
             m=mv*mh*.48;}
           c=mix(c,vec3(lum(c))*.55,fade);   /* 작품을 펼쳤을 때 나머지: 채도·선명도·투명도를 함께 낮춤 */
-          o=vec4(clamp(c,0.,1.),s.a*m*alpha*(1.-fade*.72));}`);
+          o=vec4(clamp(c,0.,1.),s.a*m*alpha*(1.-fade*.85));}`);
     }catch(e){console.warn('smudge off:',e);return;}
 
     /* 텍스처: 종이 그레인 + data-smudge 이미지들 */
