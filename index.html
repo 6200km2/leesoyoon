@@ -146,10 +146,14 @@ main{position:relative;z-index:1}
 .shelfwrap[data-mode=pick] .book:hover img,.shelfwrap[data-mode=pick] .book:focus-visible img,.shelfwrap[data-mode=pick] .book.on img{transform:translateY(-6px) scale(1.02)}
 /* 작품 보기 팝업 — 나머지는 흐려지고 고른 작품만. 설명은 왼쪽 아래, 바깥 아무 곳이나 누르면 책장으로 */
 .viewer{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(56px,8vh,96px) clamp(16px,6vw,96px) clamp(140px,20vh,200px);
-  background:rgb(10 21 16/.62);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8);animation:vfade .45s ease}
+  background:rgb(8 17 13/.45);-webkit-backdrop-filter:brightness(.62) saturate(.55);backdrop-filter:brightness(.62) saturate(.55);transition:opacity .5s ease}
+.viewer.out{opacity:0}
+.viewer .vclose,.viewer .vinfo{transition:opacity .45s ease .35s}
+.viewer.out .vclose,.viewer.out .vinfo,.viewer.rising .vclose,.viewer.rising .vinfo{opacity:0;transition-delay:0s}
+.book.lifted img{visibility:hidden}
 .viewer[hidden]{display:none}
 .viewer figure{position:relative;margin:0;max-width:100%;max-height:100%;display:flex}
-.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;box-shadow:0 40px 80px -30px rgb(0 0 0/.75);animation:vin .6s cubic-bezier(.2,.8,.2,1)}
+.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;box-shadow:0 40px 80px -30px rgb(0 0 0/.75);transform-origin:center}
 .vclose{position:absolute;top:-18px;right:-18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);color:var(--deep);font:300 24px/1 "Inter Tight",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.35)}
 .vclose:hover,.vclose:focus-visible{background:var(--mist);outline:none}
 .vinfo{position:fixed;left:max(4vw,18px);bottom:clamp(24px,5vh,48px);max-width:min(440px,calc(100vw - 36px));pointer-events:auto}
@@ -159,7 +163,7 @@ main{position:relative;z-index:1}
 .vinfo .vdesc{margin:0;font-size:15px;color:rgb(233 236 223/.82)}
 @keyframes vfade{from{opacity:0}}
 @keyframes vin{from{opacity:0;transform:translateY(24px) scale(.96)}}
-@media(prefers-reduced-motion:reduce){.viewer,.viewer img{animation:none}}
+@media(prefers-reduced-motion:reduce){.viewer,.viewer .vclose,.viewer .vinfo{transition:none}}
 @media(max-width:600px){.vclose{top:-14px;right:-6px}}
 .book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
 .shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
@@ -605,7 +609,7 @@ main{position:relative;z-index:1}
       F.draw();
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       for(const it of items){
-        if(!it.t.ready)continue;const r=it.el.getBoundingClientRect();if(r.bottom<-200||r.top>Hh+200||r.width<2)continue;
+        if(!it.t.ready||it.el.closest('.lifted'))continue;const r=it.el.getBoundingClientRect();if(r.bottom<-200||r.top>Hh+200||r.width<2)continue;
         const al=it.roof?parseFloat(getComputedStyle(it.wrap).opacity)||0:1;if(al<.002)continue;
         u=F.use(img,null);F.bind(u,'V',F.vel,0);F.bind(u,'T',it.t,1);gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00028);
         gl.uniform2fv(u.cv,it.roof?[1,1]:cover(it.t.w,it.t.h,r.width,r.height));gl.uniform4f(u.rect,r.left,r.top,r.width,r.height);
@@ -629,9 +633,24 @@ main{position:relative;z-index:1}
     const im=b.querySelector('img'),list=[...b.closest('.shelf').querySelectorAll('.book')],stage=[...document.querySelectorAll('.shelfwrap')].indexOf(b.closest('.shelfwrap'))+1;
     vimg.src=im.currentSrc||im.src; vimg.alt=b.dataset.title;
     vn.textContent='포착 '+stage+' · '+(list.indexOf(b)+1)+' / '+list.length; vt.textContent=b.dataset.title; vm.textContent=b.dataset.meta; vd.textContent=b.dataset.desc||'';
-    back=b; V.hidden=false; document.documentElement.style.overflow='hidden'; vclose.focus({preventScroll:true});
+    back=b; V.hidden=false; V.classList.add('out','rising'); document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(()=>{ V.classList.remove('out'); lift(b,false).then(()=>V.classList.remove('rising')); });
+    b.classList.add('lifted'); vclose.focus({preventScroll:true});
   };
-  const close=()=>{ if(V.hidden)return; V.hidden=true; document.documentElement.style.overflow=''; back&&back.focus({preventScroll:true}); };
+  /* 책장 칸 자리에서 그대로 떠오르고(열기), 다시 그 칸으로 내려앉음(닫기) */
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lift=(b,down)=>{
+    if(still) return Promise.resolve();
+    const f=b.getBoundingClientRect(), t=vimg.getBoundingClientRect();
+    const dx=(f.left+f.width/2)-(t.left+t.width/2), dy=(f.top+f.height/2)-(t.top+t.height/2), k=Math.max(.05,f.height/t.height);
+    const from={transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:.85}, to={transform:'none',opacity:1};
+    return vimg.animate(down?[to,from]:[from,to],{duration:down?520:720,easing:down?'cubic-bezier(.5,0,.75,0)':'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{});
+  };
+  let closing=false;
+  const close=()=>{ if(V.hidden||closing)return; closing=true; V.classList.add('rising');
+    setTimeout(()=>V.classList.add('out'),180);
+    lift(back,true).then(()=>{ V.hidden=true; V.classList.remove('out','rising'); vimg.getAnimations().forEach(a=>a.cancel());
+      back.classList.remove('lifted'); document.documentElement.style.overflow=''; back.focus({preventScroll:true}); closing=false; }); };
   vclose.addEventListener('click',close);
   V.addEventListener('click',e=>{ if(e.target!==vimg) close(); });   // 작품 이미지 말고 아무 곳이나 누르면 책장으로
   V.addEventListener('keydown',e=>{ if(e.key==='Escape')close(); if(e.key==='Tab'){e.preventDefault();vclose.focus();} });
