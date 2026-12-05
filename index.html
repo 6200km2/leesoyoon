@@ -98,7 +98,7 @@ main{position:relative;z-index:1}
 .roofstage{position:absolute;inset:0;pointer-events:none}
 .roof{position:absolute;left:50%;top:50%;width:max(165vw,900px);aspect-ratio:1774/590;transform:translate(-50%,-52%) translateY(var(--ry,18svh)) scale(var(--rs,1.06));opacity:var(--ro,0);will-change:transform,opacity}
 .roof img{display:block;width:100%;height:100%;
-  opacity:.7;
+  opacity:.9;
   -webkit-mask-image:linear-gradient(transparent 0,#000 24%,#000 52%,rgb(0 0 0/.4) 70%,transparent 90%),linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);
   -webkit-mask-composite:source-in;
           mask-image:linear-gradient(transparent 0,#000 24%,#000 52%,rgb(0 0 0/.4) 70%,transparent 90%),linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);
@@ -583,11 +583,11 @@ html.veiled .top{opacity:.6}
             for(int i=0;i<12;i++){ float an=float(i)*.5236; acc+=texture(T,tu+vec2(cos(an),sin(an))*rr*(i%2==0?1.:.55)); }
             s=acc/13.; }
           vec3 c=s.rgb;float m=1.;
-          if(mode>.5){c=mix(c,vec3(.79,.84,.71),.35);      /* 선화: 색을 만지지 않고 연한 이끼빛으로 */
+          if(mode>.5){c=vec3(.216,.349,.275);               /* 선화: 배경에 가까운 짙은 이끼빛 */
             float y=a.y,x=a.x;
             float mv=y<.24?y/.24:y<.52?1.:y<.70?1.-(y-.52)/.18*.6:y<.90?.4*(1.-(y-.70)/.2):0.;
             float mh=x<.04||x>.96?0.:x<.30?(x-.04)/.26:x>.70?(.96-x)/.26:1.;
-            m=mv*mh*.7;}
+            m=mv*mh*.9;}
           c=mix(c,vec3(lum(c))*.55,fade);   /* 작품을 펼쳤을 때 나머지: 채도·선명도·투명도를 함께 낮춤 */
           o=vec4(clamp(c,0.,1.),s.a*m*alpha*(1.-fade*.85));}`);
     }catch(e){console.warn('smudge off:',e);return;}
