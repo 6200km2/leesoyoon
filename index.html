@@ -144,18 +144,18 @@ main{position:relative;z-index:1}
 .book .spine b{font-family:"Inter Tight";font-weight:300;margin-bottom:10px;color:var(--peach);text-combine-upright:all}
 .shelfwrap[data-mode=pick] li:has(.book:hover),.shelfwrap[data-mode=pick] li:has(.book:focus-visible),.shelfwrap[data-mode=pick] li:has(.book.on){flex-grow:3}
 .shelfwrap[data-mode=pick] .book:hover img,.shelfwrap[data-mode=pick] .book:focus-visible img,.shelfwrap[data-mode=pick] .book.on img{transform:translateY(-6px) scale(1.02)}
-/* 작품 보기 팝업 — 나머지는 흐려지고 고른 작품만. 설명은 왼쪽 아래, 바깥 아무 곳이나 누르면 책장으로 */
+/* 작품 보기 오버레이 — 화면 전체에 톤다운 막이 덮이고, 그 위로 고른 작품만 떠오름. 설명은 왼쪽 아래, 작품 밖 아무 곳이나 누르면 책장으로 */
 .viewer{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(56px,8vh,96px) clamp(16px,6vw,96px) clamp(140px,20vh,200px);
-  background:rgb(8 17 13/.45);-webkit-backdrop-filter:brightness(.62) saturate(.55);backdrop-filter:brightness(.62) saturate(.55);transition:opacity .5s ease}
+  background:rgb(10 21 16/.78);transition:opacity .5s ease}
 .viewer.out{opacity:0}
 .viewer .vclose,.viewer .vinfo{transition:opacity .45s ease .35s}
 .viewer.out .vclose,.viewer.out .vinfo,.viewer.rising .vclose,.viewer.rising .vinfo{opacity:0;transition-delay:0s}
 .book.lifted img{visibility:hidden}
 .viewer[hidden]{display:none}
 .viewer figure{position:relative;margin:0;max-width:100%;max-height:100%;display:flex}
-.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;box-shadow:0 40px 80px -30px rgb(0 0 0/.75);transform-origin:center}
-.vclose{position:absolute;top:-18px;right:-18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);color:var(--deep);font:300 24px/1 "Inter Tight",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.35)}
-.vclose:hover,.vclose:focus-visible{background:var(--mist);outline:none}
+.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;transform-origin:center}
+.vclose{position:absolute;top:-46px;right:-8px;width:44px;height:44px;border:0;background:none;color:var(--paper);font:200 34px/1 "Inter Tight",sans-serif;cursor:pointer;opacity:.8}
+.vclose:hover,.vclose:focus-visible{opacity:1;outline:1px solid rgb(201 213 181/.5);outline-offset:-4px}
 .vinfo{position:fixed;left:max(4vw,18px);bottom:clamp(24px,5vh,48px);max-width:min(440px,calc(100vw - 36px));pointer-events:auto}
 .vinfo .vnum{font-size:13px;color:var(--peach);font-family:"Inter Tight";font-weight:300;margin:0 0 6px}
 .vinfo h3{margin:0 0 6px;font-weight:300;font-size:clamp(20px,2vw,26px);line-height:1.25}
@@ -164,7 +164,7 @@ main{position:relative;z-index:1}
 @keyframes vfade{from{opacity:0}}
 @keyframes vin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.viewer,.viewer .vclose,.viewer .vinfo{transition:none}}
-@media(max-width:600px){.vclose{top:-14px;right:-6px}}
+@media(max-width:600px){.vclose{top:-44px;right:-4px}}
 .book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
 .shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
 .shelfcap b{font-weight:400;color:var(--paper)}
