@@ -26,7 +26,7 @@ a{color:inherit}
 .en{font-family:"Inter Tight","Noto Sans KR",sans-serif}
 
 /* 헤더 */
-.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px max(4vw,18px);pointer-events:none}
+.top{position:absolute;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px max(4vw,18px);pointer-events:none}
 .top>*{pointer-events:auto}
 .top::before{content:"";position:absolute;inset:0 0 -24px;background:linear-gradient(rgb(13 29 22/.92),rgb(13 29 22/.6) 60%,transparent);opacity:0;transition:opacity .4s;z-index:-1;pointer-events:none}
 .top.solid::before{opacity:1}
