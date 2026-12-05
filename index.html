@@ -146,15 +146,15 @@ main{position:relative;z-index:1}
 .shelfwrap[data-mode=pick] .book:hover img,.shelfwrap[data-mode=pick] .book:focus-visible img,.shelfwrap[data-mode=pick] .book.on img{transform:translateY(-6px) scale(1.02)}
 /* 작품 꺼내 보기 — 화면은 그대로, 페이지는 살짝 톤다운되고 고른 칸의 작품이 책장 위로 천천히 꺼내짐.
    설명은 책장 왼쪽 아래(캡션 자리), 작품 밖 아무 곳이나 누르면 다시 꽂힘 */
-.veil{position:fixed;inset:0;z-index:30;background:rgb(8 17 13/.8);opacity:0;pointer-events:none;transition:opacity 1s ease}
+.veil{position:fixed;inset:0;z-index:30;background:rgb(8 17 13/.32);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
 .veil.on{opacity:1}
 .top{transition:opacity 1s ease}
-html.veiled .top{opacity:.3}
+html.veiled .top{opacity:.6}
 .shelfwrap.open{position:relative;z-index:31}
-.shelfwrap .shelf{transition:opacity 1s ease,filter 1s ease}
-.shelfwrap.open .shelf{opacity:.12;filter:saturate(.3) brightness(.6)}
+.shelfwrap .shelf{transition:opacity 1.4s ease,filter 1.4s ease}
+.shelfwrap.open .shelf{filter:saturate(.25) brightness(.7)}
 .shelfwrap .stagehd,.shelfwrap .hint{transition:opacity 1s}
-.shelfwrap.open .stagehd,.shelfwrap.open .hint{opacity:.35}
+.shelfwrap.open .stagehd,.shelfwrap.open .hint{opacity:.5}
 .lift{position:absolute;top:0;left:0;margin:0;z-index:2}
 .lift img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 transparent);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
@@ -170,6 +170,7 @@ html.veiled .top{opacity:.3}
 .pinfo .vmeta{display:block;font-size:13px;color:var(--mist);opacity:.8}
 .pinfo .vdesc{display:block;margin-top:10px;font-size:15px;line-height:1.65;color:rgb(233 236 223/.82)}
 .shelfwrap.open .shelfcap{opacity:0}
+.shelfwrap.open .book .spine{opacity:0}
 .shelfcap{transition:opacity .4s}
 .shelfcap.detail{display:block}
 .shelfcap.detail .vnum{display:block;color:var(--peach);font-family:"Inter Tight";margin-bottom:4px}
@@ -565,7 +566,7 @@ html.veiled .top{opacity:.3}
           c=mix(c,soft(c,vec3(texture(G,p/256.).r)),po*.09);
           o=vec4(mix(ground,c,bgo),1);}`);
       /* 이미지: 기와(마스크·필터 포함)와 작품 이미지 */
-      img=F.prog(H+`uniform sampler2D V,T;uniform vec2 res,cv;uniform vec4 rect,clip;uniform float disp,alpha,mode;`+BLEND+`
+      img=F.prog(H+`uniform sampler2D V,T;uniform vec2 res,cv;uniform vec4 rect,clip;uniform float disp,alpha,mode,fade;`+BLEND+`
         void main(){vec2 p0=vec2(vUv.x,1.-vUv.y)*res;
           if(p0.x<clip.x||p0.y<clip.y||p0.x>clip.x+clip.z||p0.y>clip.y+clip.w)discard;      /* 칸(검은 선) 밖으로는 번지지 않음 */
           vec2 u=vUv-texture(V,vUv).xy*disp;vec2 p=vec2(u.x,1.-u.y)*res;vec2 a=clamp((p-rect.xy)/rect.zw,0.,1.);   /* 칸 안에서는 구멍 없이 */
@@ -575,6 +576,7 @@ html.veiled .top{opacity:.3}
             float mv=y<.24?y/.24:y<.52?1.:y<.70?1.-(y-.52)/.18*.6:y<.90?.4*(1.-(y-.70)/.2):0.;
             float mh=x<.04||x>.96?0.:x<.30?(x-.04)/.26:x>.70?(.96-x)/.26:1.;
             m=mv*mh*.48;}
+          c=mix(c,vec3(lum(c))*.62,fade);   /* 작품을 펼쳤을 때 나머지: 채도만 빠지고 어둡게 날아간 느낌 */
           o=vec4(clamp(c,0.,1.),s.a*m*alpha);}`);
     }catch(e){console.warn('smudge off:',e);return;}
 
@@ -620,10 +622,11 @@ html.veiled .top{opacity:.3}
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       for(const it of items){
         if(!it.t.ready||it.el.closest('.lifted'))continue;const r=it.el.getBoundingClientRect();if(r.bottom<-200||r.top>Hh+200||r.width<2)continue;
-        const al=it.roof?parseFloat(getComputedStyle(it.wrap).opacity)||0:(it.el.closest('.shelfwrap.open')?.08:1);if(al<.002)continue;   // 작품을 펼치면 같은 책장의 나머지 작품은 거의 사라지게
+        const al=it.roof?parseFloat(getComputedStyle(it.wrap).opacity)||0:1;if(al<.002)continue;
+        it.fade=(it.fade||0)+(((it.el.closest('.shelfwrap.open')?1:0))-(it.fade||0))*Math.min(1,dt*2.2);   // 천천히 채도가 빠지고 돌아옴
         u=F.use(img,null);F.bind(u,'V',F.vel,0);F.bind(u,'T',it.t,1);gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00028);
         gl.uniform2fv(u.cv,it.roof?[1,1]:cover(it.t.w,it.t.h,r.width,r.height));gl.uniform4f(u.rect,r.left,r.top,r.width,r.height);{const c=it.box.getBoundingClientRect();gl.uniform4f(u.clip,c.left,c.top,c.width,c.height);}
-        gl.uniform1f(u.alpha,al);gl.uniform1f(u.mode,it.roof?1:0);F.draw();
+        gl.uniform1f(u.alpha,al);gl.uniform1f(u.fade,it.roof?0:it.fade*.85);gl.uniform1f(u.mode,it.roof?1:0);F.draw();
       }
       gl.disable(gl.BLEND);
       requestAnimationFrame(frame);
@@ -670,8 +673,8 @@ html.veiled .top{opacity:.3}
     const dx=(f.left-B.left)-(cx-w/2), dy=(f.top-B.top)-top;
     const done=()=>{fig.classList.add('ready');x.focus({preventScroll:true});};
     // 책장 정중앙에서 조용히 나타남 (이동·펼침 효과 없음)
-    if(still) done(); else fig.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'}).finished.then(done,done);
-    const from={opacity:0};
+    if(still) done(); else fig.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:1100,easing:'cubic-bezier(.33,0,.2,1)'}).finished.then(done,done);
+    const from={opacity:0,transform:'scale(.99)'};
     cur={wrap,b,fig,show,from};
     setTimeout(()=>document.addEventListener('click',outside,true),50);
     x.addEventListener('click',e=>{e.stopPropagation();putBack();});
@@ -683,7 +686,7 @@ html.veiled .top{opacity:.3}
     const {wrap,b,fig,show,from}=cur;
     fig.classList.remove('ready'); document.getElementById('pinfo').classList.remove('on'); veil.classList.remove('on'); wrap.classList.remove('open'); document.documentElement.classList.remove('veiled');
     const end=()=>{fig.remove(); b.classList.remove('lifted'); b.focus({preventScroll:true}); cur=null;};
-    if(still) end(); else fig.animate([{opacity:1},from],{duration:400,easing:'ease-in',fill:'forwards'}).finished.then(end,end);
+    if(still) end(); else fig.animate([{opacity:1,transform:'none'},from],{duration:800,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).finished.then(end,end);
   }
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') putBack(); });
 
