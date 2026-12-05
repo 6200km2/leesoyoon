@@ -363,7 +363,7 @@ html.veiled .top{opacity:.6}
   }
 
   /* Detox ↔ Decoding: 가운데에서 쪼개져 가장자리로 */
-  const proc=document.getElementById('process'), bgfx=document.getElementById('bgfx'), scrolly=document.getElementById('scrolly'), roof=document.getElementById('roof'), pair=document.getElementById('pair');
+  const ko=document.querySelector('.split .ko'), proc=document.getElementById('process'), bgfx=document.getElementById('bgfx'), scrolly=document.getElementById('scrolly'), roof=document.getElementById('roof'), pair=document.getElementById('pair');
   const wl=document.getElementById('wl'), wr=document.getElementById('wr'), arrow=document.getElementById('arrow');
   let dl=0, dr=0;
   const measure=()=>{
@@ -389,12 +389,20 @@ html.veiled .top{opacity:.6}
     roof.style.setProperty('--ro',a.toFixed(3));
     roof.style.setProperty('--ry',((1-a)*18).toFixed(2)+'svh');
     roof.style.setProperty('--rs',(1.06-a*.06).toFixed(4));
-    const k=ease(seg(p,.46,.62));                 // 해독제
-    split.style.setProperty('--ko',k.toFixed(3));
+    /* 해독제: 기와 처마 끝(중앙)에서 떨어지듯 시작해 아래로 내려오고, Detox ↔ Decoding이 그 뒤를 따라 내려옴 */
+    const rr=roof.getBoundingClientRect(), eave=rr.top+rr.height*.63;      // 처마 끝 선 (기와 이미지의 63% 지점)
+    split.style.setProperty('--ty','0px');
+    const s0=split.getBoundingClientRect();
+    const koC=s0.top+ko.offsetTop+ko.offsetHeight/2, paC=s0.top+pair.offsetTop+pair.offsetHeight/2;
+    const koT=eave+rr.height*.09, paT=koT+(paC-koC);
+    const k=ease(seg(p,.46,.62)), k2=ease(seg(p,.52,.70));
+    const koY=eave+(koT-eave)*k;                                           // 해독제의 현재 위치
+    ko.style.transform=`translateY(${koY-koC}px)`;
+    pair.style.transform=`translateY(${(koY+(paC-koC)*k2)-paC}px)`;       // Detox ↔ Decoding은 해독제 바로 아래에서 흘러나오듯 따라 내려옴
+    split.style.setProperty('--ko',Math.min(1,k*1.6).toFixed(3));
     split.style.setProperty('--so',k.toFixed(3));
-    split.style.setProperty('--ty',((1-k)*24).toFixed(1)+'px');
-    const w=seg(p,.58,.86), e=1-Math.pow(1-w,3);  // 가운데에서 가장자리로
-    split.style.setProperty('--wo',Math.min(1,w*3).toFixed(3));
+    const w=seg(p,.68,.9), e=1-Math.pow(1-w,3);  // 다 내려온 뒤 가운데에서 가장자리로
+    split.style.setProperty('--wo',(k2*k2).toFixed(3));
     wl.style.transform=`translateX(${dl*(1-e)}px)`;
     wr.style.transform=`translateX(${-dr*(1-e)}px)`;
     pair.style.setProperty('--p',e.toFixed(3));
