@@ -113,20 +113,21 @@ main{position:relative;z-index:1}
 .arrow{position:absolute;left:50%;top:50%;height:1px;width:var(--gap,40%);background:var(--mist);transform:translate(-50%,-50%) scaleX(var(--p,0));opacity:var(--p,0)}
 .arrow::before,.arrow::after{content:"";position:absolute;top:-4px;width:8px;height:8px;border:solid var(--mist);border-width:1px 0 0 1px}
 .arrow::before{left:0;transform:rotate(-45deg)}.arrow::after{right:0;transform:rotate(135deg)}
-.intro{max-width:640px;margin:0 auto;padding-top:clamp(24px,6vh,64px) !important;position:relative;z-index:2;text-align:center;padding:0 8px clamp(60px,10vh,120px)}
+.intro{max-width:640px;margin:0 auto;padding-top:clamp(24px,6vh,64px) !important;position:relative;z-index:2;text-align:center;padding:0 8px clamp(220px,42svh,420px)}   /* 1→2섹션과 같은 템포의 긴 여백 */
 .intro h2{font-weight:300;font-size:clamp(22px,2.4vw,30px);line-height:1.35;margin:0 0 22px;text-wrap:balance}
 .intro p{margin:0 0 14px;color:rgb(233 236 223/.82)}
 .intro .en{font-size:15px;color:rgb(201 213 181/.7)}
 .note{font-size:13px;color:rgb(201 213 181/.5);margin-top:18px}
 
 /* 3 — 해독의 과정 I */
-.process{position:relative;isolation:isolate;padding:clamp(40px,8vh,96px) max(5vw,18px) clamp(64px,10vh,120px)}
-.process>header{max-width:1240px;margin:0 auto clamp(28px,5vh,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end}
-.process .kicker{margin:0;font-size:14px;color:var(--mist);opacity:.75}
+.process{position:relative;isolation:isolate;padding:clamp(120px,28svh,280px) max(5vw,18px) clamp(64px,10vh,120px)}
+.process>header{max-width:1240px;margin:0 auto clamp(28px,5vh,56px)}
+.process .kicker{margin:0 0 10px;font-size:14px;color:var(--mist);opacity:.75}
 .step{margin:0;font-weight:200;font-size:clamp(32px,4.4vw,52px);line-height:1.05}
 .step .num{font-family:"Inter Tight";font-weight:200;color:var(--peach);margin-right:.35em}
 .step small{display:block;font-size:.4em;font-weight:300;color:var(--mist);margin-top:12px;letter-spacing:.02em}
 .process header p{margin:0;color:rgb(233 236 223/.78);max-width:34em}
+.process header .step+p{margin-top:16px}
 /* 책장 — 정방형 프레임을 가로로 1.5배(3:2). 칸 5개가 간격을 두고 나뉘고, 책을 고르듯 한 칸을 고르면 넓게 펼쳐짐 */
 .shelfwrap{max-width:1240px;margin:0 auto}
 .shelfwrap+.shelfwrap{margin-top:clamp(72px,14vh,150px)}
@@ -266,10 +267,8 @@ html.veiled .top{opacity:.6}
     <div class="veil" id="veil" aria-hidden="true"></div>
     <div class="pinfo" id="pinfo" aria-live="polite"></div>
     <header>
-      <div>
-        <p class="kicker">해독의 과정 — 감정의 단계를 따라</p>
-        <h2 class="step" id="p1"><span class="num">I</span>포착<small>직면 · Capture</small></h2>
-      </div>
+      <p class="kicker">해독의 과정 — 감정의 단계를 따라</p>
+      <h2 class="step" id="p1"><span class="num">I</span>포착</h2>
       <p>감정이 처음 떠오르는 순간을 붙잡는 단계. 피하지 않고 바라보는 작업들이 이곳에 놓입니다.</p>
     </header>
     <div class="shelfwrap" data-mode="pick">
