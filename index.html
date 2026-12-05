@@ -387,11 +387,11 @@ main{position:relative;z-index:1}
         gl.disable(gl.BLEND);
         for(const [x,y,dx,dy] of F.splats.splice(0)){let u=F.use(P.splat,vel.w);F.bind(u,'T',vel.r.t,0);gl.uniform2f(u.pt,x,y);gl.uniform2f(u.f,dx*5200,dy*5200);gl.uniform1f(u.r,.0022);gl.uniform1f(u.asp,sw/sh2);F.draw();vel.swap();}
         let u=F.use(P.curl,curlT);F.bind(u,'V',vel.r.t,0);F.draw();
-        u=F.use(P.vort,vel.w);F.bind(u,'V',vel.r.t,0);F.bind(u,'C',curlT.t,1);gl.uniform1f(u.s,14);gl.uniform1f(u.dt,dt);F.draw();vel.swap();
+        u=F.use(P.vort,vel.w);F.bind(u,'V',vel.r.t,0);F.bind(u,'C',curlT.t,1);gl.uniform1f(u.s,10);gl.uniform1f(u.dt,dt);F.draw();vel.swap();
         u=F.use(P.div,divT);F.bind(u,'V',vel.r.t,0);F.draw();
         for(let i=0;i<18;i++){u=F.use(P.press,prs.w);F.bind(u,'P',prs.r.t,0);F.bind(u,'D',divT.t,1);F.draw();prs.swap();}
         u=F.use(P.grad,vel.w);F.bind(u,'P',prs.r.t,0);F.bind(u,'V',vel.r.t,1);F.draw();vel.swap();
-        u=F.use(P.advect,vel.w);F.bind(u,'V',vel.r.t,0);gl.uniform1f(u.dt,dt);gl.uniform1f(u.k,Math.pow(.975,dt*60));F.draw();vel.swap();
+        u=F.use(P.advect,vel.w);F.bind(u,'V',vel.r.t,0);gl.uniform1f(u.dt,dt);gl.uniform1f(u.k,Math.pow(.97,dt*60));F.draw();vel.swap();
       },
       del(){vel&&(vel.del(),prs.del(),kill(divT),kill(curlT));}
     };
@@ -445,7 +445,7 @@ main{position:relative;z-index:1}
       srcs.forEach((v,i)=>{if(ops[i]>.002&&v.readyState>=2){gl.bindTexture(gl.TEXTURE_2D,vT[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}});
       const hr=hero.getBoundingClientRect(),ar=art.getBoundingClientRect(),u=F.use(show,null);
       F.bind(u,'A',vT[0],0);F.bind(u,'B',vT[1],1);F.bind(u,'W',vT[2],2);F.bind(u,'V',F.vel,3);
-      gl.uniform1f(u.oA,ops[0]);gl.uniform1f(u.oB,ops[1]);gl.uniform1f(u.oW,ops[2]);gl.uniform1f(u.disp,.00042);
+      gl.uniform1f(u.oA,ops[0]);gl.uniform1f(u.oB,ops[1]);gl.uniform1f(u.oW,ops[2]);gl.uniform1f(u.disp,.00028);
       gl.uniform2fv(u.cA,cover(vids[0].videoWidth||3,vids[0].videoHeight||2,hr.width,hr.height));
       gl.uniform2fv(u.cW,cover(art.videoWidth||16,art.videoHeight||9,ar.width,ar.height));
       gl.uniform4f(u.rect,(ar.left-hr.left)/hr.width,(ar.top-hr.top)/hr.height,ar.width/hr.width,ar.height/hr.height);
@@ -525,7 +525,7 @@ main{position:relative;z-index:1}
       const fc=[],fr=[];
       for(const [l,t,w,h,k,d,rv] of el){const [tx,ty,rot,sc]=anim(k,d,rv,time);fc.push(l+w/2+tx*vm,t+h/2+ty*vm,w/2,h/2);fr.push(rot*Math.PI/180,sc);}
       let u=F.use(bg,null);F.bind(u,'V',F.vel,0);F.bind(u,'G',grain,1);
-      gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00042);
+      gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00028);
       gl.uniform1f(u.bgo,parseFloat(bgfx.style.getPropertyValue('--bgo'))||0);gl.uniform1f(u.po,parseFloat(bgfx.style.getPropertyValue('--po'))||0);
       for(const [n,v] of [['b1','#16291f'],['b2','#1c3329'],['b3','#1a2e24'],['b4','#20352a'],['ground','#16291f'],['ga','#4d776c'],['gb','#5a392c'],['gc','#a25340'],['l1','#3a5c50'],['l2','#34544a']])gl.uniform3fv(u[n],hex(v));
       gl.uniform4fv(u['fc[0]'],fc);gl.uniform2fv(u['fr[0]'],fr);
@@ -534,7 +534,7 @@ main{position:relative;z-index:1}
       for(const it of items){
         if(!it.t.ready)continue;const r=it.el.getBoundingClientRect();if(r.bottom<-200||r.top>Hh+200||r.width<2)continue;
         const al=it.roof?parseFloat(getComputedStyle(it.wrap).opacity)||0:1;if(al<.002)continue;
-        u=F.use(img,null);F.bind(u,'V',F.vel,0);F.bind(u,'T',it.t,1);gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00042);
+        u=F.use(img,null);F.bind(u,'V',F.vel,0);F.bind(u,'T',it.t,1);gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00028);
         gl.uniform2fv(u.cv,it.roof?[1,1]:cover(it.t.w,it.t.h,r.width,r.height));gl.uniform4f(u.rect,r.left,r.top,r.width,r.height);
         gl.uniform1f(u.alpha,al);gl.uniform1f(u.mode,it.roof?1:0);F.draw();
       }
