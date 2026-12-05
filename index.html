@@ -70,6 +70,9 @@ main{position:relative;z-index:1}
 .hero video,.hero .layer{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;transform:scale(1.02);filter:blur(.4px);opacity:0;transition:opacity .8s linear}
 .hero video.on{opacity:1}
+/* WebGL 스머징이 켜지면 캔버스가 영상·색 레이어를 대신 합성 */
+.hero .smudge{display:block}
+.hero.gl-on .tint,.hero.gl-on .multiply{display:none}
 .hero video.art.on{opacity:.65}
 /* 물방울 사이 작업 영상: 물결이 퍼질 때 서서히 떠오르고, 다음 물방울로 서서히 녹아듦 */
 .hero video.art{inset:auto;left:50%;top:45%;width:min(94vw,1680px);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);object-fit:cover;
@@ -309,6 +312,151 @@ main{position:relative;z-index:1}
   const top=document.querySelector('.top');
   addEventListener('scroll',()=>{update();top.classList.toggle('solid',scrollY>hero.offsetHeight*0.8);},{passive:true});
   document.fonts&&document.fonts.ready.then(measure);
+}
+</script>
+<script>
+/* 마우스 스머징 — 히어로의 물방울·작업 영상을 WebGL로 합성하고,
+   마우스 움직임이 만든 유체 흐름(Stable Fluids 근사)으로 영상의 샘플링 좌표를 밀어냄.
+   WebGL2 + 부동소수 렌더 타깃이 없거나 동작 줄이기 설정이면 기존 영상 그대로(정적 대체). */
+{
+  const hero=document.querySelector('.hero');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv=document.createElement('canvas');
+  const gl=reduce?null:cv.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false,powerPreference:'high-performance'});
+  const ok=gl && gl.getExtension('EXT_color_buffer_float');
+  if(ok)(()=>{
+    gl.getExtension('OES_texture_float_linear');
+    const vids=[...hero.querySelectorAll('video.vid')], art=hero.querySelector('video.art');
+    cv.className='layer smudge'; cv.setAttribute('aria-hidden','true');
+    hero.insertBefore(cv,hero.querySelector('.shade'));
+
+    const VS=`#version 300 es
+in vec2 p;out vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+    const H='#version 300 es\nprecision highp float;in vec2 vUv;out vec4 o;';
+    const FS={
+      splat:H+`uniform sampler2D T;uniform vec2 pt;uniform vec2 f;uniform float r,asp;
+        void main(){vec2 d=vUv-pt;d.x*=asp;o=vec4(texture(T,vUv).xy+f*exp(-dot(d,d)/r),0,1);}`,
+      advect:H+`uniform sampler2D V;uniform vec2 tx;uniform float dt,k;
+        void main(){vec2 c=vUv-dt*texture(V,vUv).xy*tx;o=vec4(texture(V,c).xy*k,0,1);}`,
+      curl:H+`uniform sampler2D V;uniform vec2 tx;
+        void main(){float L=texture(V,vUv-vec2(tx.x,0)).y,R=texture(V,vUv+vec2(tx.x,0)).y,B=texture(V,vUv-vec2(0,tx.y)).x,T=texture(V,vUv+vec2(0,tx.y)).x;o=vec4(.5*(R-L-T+B),0,0,1);}`,
+      vort:H+`uniform sampler2D V,C;uniform vec2 tx;uniform float s,dt;
+        void main(){float L=texture(C,vUv-vec2(tx.x,0)).x,R=texture(C,vUv+vec2(tx.x,0)).x,B=texture(C,vUv-vec2(0,tx.y)).x,T=texture(C,vUv+vec2(0,tx.y)).x,c=texture(C,vUv).x;
+        vec2 n=.5*vec2(abs(T)-abs(B),abs(R)-abs(L));n/=length(n)+1e-4;n*=s*c;n.y*=-1.;o=vec4(texture(V,vUv).xy+n*dt,0,1);}`,
+      div:H+`uniform sampler2D V;uniform vec2 tx;
+        void main(){float L=texture(V,vUv-vec2(tx.x,0)).x,R=texture(V,vUv+vec2(tx.x,0)).x,B=texture(V,vUv-vec2(0,tx.y)).y,T=texture(V,vUv+vec2(0,tx.y)).y;o=vec4(.5*(R-L+T-B),0,0,1);}`,
+      press:H+`uniform sampler2D P,D;uniform vec2 tx;
+        void main(){float L=texture(P,vUv-vec2(tx.x,0)).x,R=texture(P,vUv+vec2(tx.x,0)).x,B=texture(P,vUv-vec2(0,tx.y)).x,T=texture(P,vUv+vec2(0,tx.y)).x;o=vec4((L+R+B+T-texture(D,vUv).x)*.25,0,0,1);}`,
+      grad:H+`uniform sampler2D P,V;uniform vec2 tx;
+        void main(){float L=texture(P,vUv-vec2(tx.x,0)).x,R=texture(P,vUv+vec2(tx.x,0)).x,B=texture(P,vUv-vec2(0,tx.y)).x,T=texture(P,vUv+vec2(0,tx.y)).x;o=vec4(texture(V,vUv).xy-vec2(R-L,T-B),0,1);}`,
+      show:H+`uniform sampler2D A,B,W,V;uniform float oA,oB,oW,disp;uniform vec2 cA,cW;uniform vec4 rect;uniform vec3 tint,ground;
+        float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+        vec3 clipC(vec3 c){float l=lum(c),n=min(min(c.r,c.g),c.b),x=max(max(c.r,c.g),c.b);if(n<0.)c=l+(c-l)*l/(l-n);if(x>1.)c=l+(c-l)*(1.-l)/(x-l);return c;}
+        vec3 colorB(vec3 b,vec3 s){return clipC(s+(lum(b)-lum(s)));}
+        vec3 soft(vec3 b,vec3 s){vec3 d=mix(sqrt(b),((16.*b-12.)*b+4.)*b,step(b,vec3(.25)));return mix(b-(1.-2.*s)*b*(1.-b),b+(2.*s-1.)*(d-b),step(.5,s));}
+        float edge(float t){t=min(t,1.-t);return t<0.?0.:t<.09?t/.09*.3:t<.19?.3+(t-.09)/.1*.45:t<.29?.75+(t-.19)/.1*.25:1.;}
+        void main(){
+          vec2 u=clamp(vUv-texture(V,vUv).xy*disp,0.,1.);
+          vec2 d=(u-.5)*cA/1.02+.5;
+          vec3 c=ground; c=mix(c,texture(A,d).rgb,oA); c=mix(c,texture(B,d).rgb,oB);
+          c=colorB(c,tint); c=mix(c,soft(c,tint),.55);
+          vec2 s=vec2(u.x,1.-u.y), a=(s-rect.xy)/rect.zw;
+          if(oW>0.001&&a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.){
+            vec3 w=texture(W,(vec2(a.x,1.-a.y)-.5)*cW+.5).rgb*.8; w=(w-.5)*.94+.5; w=mix(vec3(lum(w)),w,.85);
+            w=mix(w,vec3(dot(w,vec3(.393,.769,.189)),dot(w,vec3(.349,.686,.168)),dot(w,vec3(.272,.534,.131))),.08);
+            c=mix(c,clamp(w,0.,1.),edge(a.x)*edge(a.y)*oW);
+          }
+          o=vec4(c,1);}`
+    };
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x;};
+    const vs=sh(gl.VERTEX_SHADER,VS);
+    const P={};
+    try{
+      for(const k in FS){const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS[k]));gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);
+        if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);
+        const u={};const n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(pr,i).name;u[nm]=gl.getUniformLocation(pr,nm);}P[k]={pr,u};}
+    }catch(e){ console.warn('smudge off:',e); cv.remove(); return; }
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+    const tex=(w,h,ifmt,fmt,type)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+      gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,type,null);return t;};
+    const rt=(w,h,ifmt,fmt)=>{const t=tex(w,h,ifmt,fmt,gl.HALF_FLOAT),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return {t,f,w,h};};
+    const dbl=(w,h,i,f)=>{let a=rt(w,h,i,f),b=rt(w,h,i,f);return {get r(){return a},get w(){return b},swap(){[a,b]=[b,a]},del(){for(const x of [a,b]){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f);}}};};
+    const vTex=[0,1,2].map(()=>{const t=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE);return t;});
+
+    let W=0,Hh=0,sw=0,sh2=0,vel,prs,divT,curlT;
+    const SIM=144, DPR=Math.min(devicePixelRatio||1,1.5);
+    const resize=()=>{
+      W=Math.max(2,Math.round(hero.clientWidth*DPR)); Hh=Math.max(2,Math.round(hero.clientHeight*DPR)); cv.width=W; cv.height=Hh;
+      const asp=W/Hh; sw=Math.round(asp>=1?SIM*asp:SIM); sh2=Math.round(asp>=1?SIM:SIM/asp);
+      if(vel){vel.del();prs.del();for(const x of [divT,curlT]){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f);}}
+      vel=dbl(sw,sh2,gl.RG16F,gl.RG); prs=dbl(sw,sh2,gl.R16F,gl.RED); divT=rt(sw,sh2,gl.R16F,gl.RED); curlT=rt(sw,sh2,gl.R16F,gl.RED);
+    };
+    const ro2=new ResizeObserver(resize); ro2.observe(hero); resize();
+
+    const use=(k,target,tx)=>{const p=P[k];gl.useProgram(p.pr);if(target){gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,target.w,target.h);}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,Hh);}
+      if(p.u.tx&&tx)gl.uniform2f(p.u.tx,1/sw,1/sh2);return p.u;};
+    const bind=(u,name,t,unit)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u[name],unit);};
+    const draw=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+
+    /* 마우스 → 흐름 (터치는 스크롤과 겹치므로 제외) */
+    const splats=[]; let last=null;
+    hero.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch')return;
+      const r=hero.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=1-(e.clientY-r.top)/r.height;
+      if(last){const dx=x-last.x, dy=y-last.y; if(Math.abs(dx)+Math.abs(dy)>1e-5) splats.push([x,y,dx,dy]);}
+      last={x,y};
+    },{passive:true});
+    hero.addEventListener('pointerleave',()=>{last=null;});
+    hero.addEventListener('pointerenter',()=>{last=null;});
+
+    const rgb=s=>{const m=s.match(/[\d.]+/g);return m?m.slice(0,3).map(v=>v/255):[.3,.47,.42];};
+    const ground=[0x16/255,0x29/255,0x1f/255];
+    let visible=true, running=false, prev=performance.now();
+    const start=()=>{ if(running||!visible||document.hidden) return; running=true; prev=performance.now(); requestAnimationFrame(frame); };
+    const io2=new IntersectionObserver(es=>{visible=es[0].isIntersecting;start();}); io2.observe(hero);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+
+    const frame=now=>{
+      if(!visible||document.hidden){ running=false; return; }
+      const dt=Math.min(.033,(now-prev)/1000)||.016; prev=now;
+      gl.disable(gl.BLEND);
+      // 1) 마우스 스플랫
+      for(const [x,y,dx,dy] of splats.splice(0)){
+        let u=use('splat',vel.w);bind(u,'T',vel.r.t,0);gl.uniform2f(u.pt,x,y);gl.uniform2f(u.f,dx*5200,dy*5200);gl.uniform1f(u.r,.0022);gl.uniform1f(u.asp,sw/sh2);draw();vel.swap();
+      }
+      // 2) 와류 강조 → 발산 제거(압력) → 이류·감쇠
+      let u=use('curl',curlT,1);bind(u,'V',vel.r.t,0);draw();
+      u=use('vort',vel.w,1);bind(u,'V',vel.r.t,0);bind(u,'C',curlT.t,1);gl.uniform1f(u.s,14);gl.uniform1f(u.dt,dt);draw();vel.swap();
+      u=use('div',divT,1);bind(u,'V',vel.r.t,0);draw();
+      for(let i=0;i<18;i++){u=use('press',prs.w,1);bind(u,'P',prs.r.t,0);bind(u,'D',divT.t,1);draw();prs.swap();}
+      u=use('grad',vel.w,1);bind(u,'P',prs.r.t,0);bind(u,'V',vel.r.t,1);draw();vel.swap();
+      u=use('advect',vel.w,1);bind(u,'V',vel.r.t,0);gl.uniform1f(u.dt,dt);gl.uniform1f(u.k,Math.pow(.975,dt*60));draw();vel.swap();
+      // 3) 영상 업로드 (보이는 것만)
+      const ops=[...vids,art].map(v=>parseFloat(getComputedStyle(v).opacity)||0);
+      [...vids,art].forEach((v,i)=>{ if(ops[i]>.002&&v.readyState>=2){gl.bindTexture(gl.TEXTURE_2D,vTex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);} });
+      // 4) 합성 + 좌표 밀어내기
+      const hr=hero.getBoundingClientRect(), ar=art.getBoundingClientRect();
+      const cover=(vw,vh,bw,bh)=>{const va=vw/vh,ba=bw/bh;return ba>va?[1,va/ba]:[ba/va,1];};
+      const v0=vids[0];
+      u=use('show',null);
+      bind(u,'A',vTex[0],0);bind(u,'B',vTex[1],1);bind(u,'W',vTex[2],2);bind(u,'V',vel.r.t,3);
+      gl.uniform1f(u.oA,ops[0]);gl.uniform1f(u.oB,ops[1]);gl.uniform1f(u.oW,ops[2]);gl.uniform1f(u.disp,.00042);
+      gl.uniform2fv(u.cA,cover(v0.videoWidth||3,v0.videoHeight||2,hr.width,hr.height));
+      gl.uniform2fv(u.cW,cover(art.videoWidth||16,art.videoHeight||9,ar.width,ar.height));
+      gl.uniform4f(u.rect,(ar.left-hr.left)/hr.width,(ar.top-hr.top)/hr.height,ar.width/hr.width,ar.height/hr.height);
+      gl.uniform3fv(u.tint,rgb(getComputedStyle(hero).getPropertyValue('--tint')));gl.uniform3fv(u.ground,ground);
+      draw();
+      requestAnimationFrame(frame);
+    };
+    document.addEventListener('visibilitychange',start);
+    start();
+    hero.classList.add('gl-on');
+    addEventListener('pagehide',()=>{ro2.disconnect();io2.disconnect();vel.del();prs.del();});
+  })();
 }
 </script>
 </body>
