@@ -394,11 +394,12 @@ html.veiled .top{opacity:.6}
     split.style.setProperty('--ty','0px');
     const s0=split.getBoundingClientRect();
     const koC=s0.top+ko.offsetTop+ko.offsetHeight/2, paC=s0.top+pair.offsetTop+pair.offsetHeight/2;
-    const koT=eave+rr.height*.09, paT=koT+(paC-koC);
+    const gap0=pair.offsetTop-(ko.offsetTop+ko.offsetHeight)+parseFloat(getComputedStyle(wl).fontSize)*.17;   // 해독제 글자 아래 ~ Detox 글자 윗선까지, 눈에 보이는 간격
+    const paT=eave+rr.height*.09+(paC-koC), koT=paT-(paC-koC)-gap0;      // Detox↔Decoding 자리는 그대로, 해독제만 간격의 두 배가 되도록 위로
     const k=ease(seg(p,.46,.62)), k2=ease(seg(p,.52,.70));
     const koY=eave+(koT-eave)*k;                                           // 해독제의 현재 위치
     ko.style.transform=`translateY(${koY-koC}px)`;
-    pair.style.transform=`translateY(${(koY+(paC-koC)*k2)-paC}px)`;       // Detox ↔ Decoding은 해독제 바로 아래에서 흘러나오듯 따라 내려옴
+    pair.style.transform=`translateY(${(koY+(paT-koT)*k2)-paC}px)`;       // Detox ↔ Decoding은 해독제 바로 아래에서 흘러나오듯 따라 내려옴
     split.style.setProperty('--ko',Math.min(1,k*1.6).toFixed(3));
     split.style.setProperty('--so',k.toFixed(3));
     const w=seg(p,.68,.9), e=1-Math.pow(1-w,3);  // 다 내려온 뒤 가운데에서 가장자리로
