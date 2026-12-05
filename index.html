@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lee Soyoon — 해독제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 내향적인 온기 — 명상 세션에 들어서는 전시장의 첫 방
+   IDEA: 물방울 한 방울이 떨어져 그림으로 번지고, 그 물이 기와 끝에서 다시 떨어지는 하나의 흐름
+   PICTURE: 톤을 입힌 물방울 영상 → 상륜으로 떨어지는 물방울 → 아래로 흐려지는 정자
+   COLOUR and TYPE: 1차 톤다운 그린(숲·안개), 2차 엠버(테라코타·살구) / Noto Sans KR 가는 굵기 + Inter Tight
+   LAYOUT: 전체 폭 밴드 3개 — 히어로 영상, 기와와 Detox↔Decoding, 해독의 과정 I 진입 */
+@property --tint{syntax:'<color>';inherits:true;initial-value:#4d776c}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#c9d5b5}
+:root{color-scheme:dark;
+  --deep:#0d1d16;--ground:#16291f;--moss:#2b4438;--fog:#4d776c;--sage:#8a935b;--mist:#c9d5b5;--paper:#e9ecdf;
+  --ember:#a25340;--peach:#d99682;--clay:#40281a;
+  --tint:#4d776c;--glow:#c9d5b5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--paper);font:300 16px/1.75 "Noto Sans KR","Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.en{font-family:"Inter Tight","Noto Sans KR",sans-serif}
+
+/* 헤더 */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px max(4vw,18px);pointer-events:none}
+.top>*{pointer-events:auto}
+.top::before{content:"";position:absolute;inset:0 0 -24px;background:linear-gradient(rgb(13 29 22/.92),rgb(13 29 22/.6) 60%,transparent);opacity:0;transition:opacity .4s;z-index:-1;pointer-events:none}
+.top.solid::before{opacity:1}
+.sig{text-decoration:none;font-weight:400;letter-spacing:.02em;font-size:15px;display:flex;gap:10px;align-items:baseline}
+.sig small{font-weight:200;opacity:.7;font-size:13px}
+.menu{display:flex;gap:6px}
+.menu a{text-decoration:none;font-size:15px;font-weight:300;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;gap:7px;border-radius:22px;transition:background .3s}
+.menu a span{font-size:13px;opacity:.6;font-weight:200}
+.menu a:hover,.menu a:focus-visible{background:rgb(233 236 223/.1)}
+a:focus-visible{outline:1px solid var(--mist);outline-offset:3px}
+
+/* 배경 — 흐르는 그라데이션 (프로젝트 문서 「배경 스타일 가이드」 짜임 그대로, 색만 이 작업 팔레트)
+   기와 장면이 끝나는 지점부터 스크롤에 따라 나타남. 영상·기와 위에는 보이지 않음 */
+.bgfx{
+  --base-1:#16291f; --base-2:#1c3329; --base-3:#1a2e24; --base-4:#20352a;
+  --glow-a:77,119,108; --glow-b:90,57,44; --glow-c:162,83,64;
+  --line-1:58,92,80; --line-2:52,84,72;
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:var(--bgo,0);
+  background:linear-gradient(165deg,var(--base-1) 0%,var(--base-2) 36%,var(--base-3) 64%,var(--base-4) 100%)}
+.bgfx .flow{position:absolute;border-radius:50%;will-change:transform}
+.bgfx .f1{width:150vmax;height:95vmax;left:-55vmax;top:-12vmax;background:radial-gradient(closest-side,rgba(var(--line-1),0) 72%,rgba(var(--line-1),0.82) 85%,rgba(var(--line-1),0) 97%);animation:flow1 18s ease-in-out infinite alternate}
+.bgfx .f2{width:170vmax;height:70vmax;left:-30vmax;top:48vmax;background:radial-gradient(closest-side,rgba(var(--line-2),0) 66%,rgba(var(--line-2),0.72) 82%,rgba(var(--line-2),0) 96%);animation:flow2 23s ease-in-out infinite alternate}
+.bgfx .f3{width:95vmax;height:75vmax;left:-28vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(var(--glow-a),0.9),rgba(var(--glow-a),0) 100%);animation:flow3 28s ease-in-out infinite alternate}
+.bgfx .f4{width:85vmax;height:70vmax;right:-30vmax;bottom:-30vmax;background:radial-gradient(closest-side,rgba(var(--glow-b),0.8),rgba(var(--glow-b),0) 100%);animation:flow4 32s ease-in-out infinite alternate}
+.bgfx .f5{width:70vmax;height:45vmax;left:30vmax;bottom:-18vmax;background:radial-gradient(closest-side,rgba(var(--glow-c),0.7),rgba(var(--glow-c),0) 100%);animation:flow3 36s ease-in-out infinite alternate-reverse}
+@keyframes flow1{0%{transform:translate(-4vmax,-2vmax) rotate(-6deg)}50%{transform:translate(3vmax,3vmax) rotate(3deg)}100%{transform:translate(8vmax,0) rotate(10deg)}}
+@keyframes flow2{0%{transform:translate(4vmax,2vmax) rotate(5deg)}50%{transform:translate(-3vmax,-3vmax) rotate(-3deg)}100%{transform:translate(-8vmax,1vmax) rotate(-9deg)}}
+@keyframes flow3{0%{transform:translate(0,0) scale(1)}50%{transform:translate(5vmax,4vmax) scale(1.05)}100%{transform:translate(2vmax,8vmax) scale(1)}}
+@keyframes flow4{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vmax,-4vmax) scale(1.06)}100%{transform:translate(-2vmax,-8vmax) scale(1)}}
+/* 종이 그레인 — 화면에 고정, 세 번째 섹션에서 보일 듯 말 듯 나타남 */
+.bgfx .paper{position:absolute;inset:0;background:url("grain.png") 0 0/256px 256px;mix-blend-mode:soft-light;opacity:calc(var(--po,0) * .09)}
+@media (prefers-reduced-motion: reduce){.bgfx .flow{animation:none !important}}
+main{position:relative;z-index:1}
+
+/* 1 — 히어로 */
+.hero{position:relative;height:118svh;min-height:620px;overflow:clip;background:var(--ground);transition:--tint 1.2s ease,--glow 1.2s ease}
+.hero{-webkit-mask-image:linear-gradient(#000 70%,transparent 99%);mask-image:linear-gradient(#000 70%,transparent 99%)}
+.hero[data-tone=amber]{--tint:#a25340;--glow:#e8b7a2}
+.scrolly{position:relative;height:300svh}
+.stage{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden}
+.hero video,.hero .layer{position:absolute;inset:0;width:100%;height:100%}
+.hero video{object-fit:cover;transform:scale(1.02);filter:blur(.4px);opacity:0;transition:opacity .8s linear}
+.hero video.on{opacity:1}
+.hero video.art.on{opacity:.65}
+/* 물방울 사이 작업 영상: 물결이 퍼질 때 서서히 떠오르고, 다음 물방울로 서서히 녹아듦 */
+.hero video.art{inset:auto;left:50%;top:45%;width:min(94vw,1680px);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);object-fit:cover;
+  transition:opacity 1.8s cubic-bezier(.45,0,.25,1);filter:saturate(.85) brightness(.8) contrast(.94) sepia(.08);
+  /* 가장자리를 그라데이션으로 녹여 물결 배경과 이어지게 */
+  -webkit-mask-image:linear-gradient(90deg,transparent,rgb(0 0 0/.3) 9%,rgb(0 0 0/.75) 19%,#000 29%,#000 71%,rgb(0 0 0/.75) 81%,rgb(0 0 0/.3) 91%,transparent),linear-gradient(transparent,rgb(0 0 0/.3) 9%,rgb(0 0 0/.75) 19%,#000 29%,#000 71%,rgb(0 0 0/.75) 81%,rgb(0 0 0/.3) 91%,transparent);
+  -webkit-mask-composite:source-in;
+          mask-image:linear-gradient(90deg,transparent,rgb(0 0 0/.3) 9%,rgb(0 0 0/.75) 19%,#000 29%,#000 71%,rgb(0 0 0/.75) 81%,rgb(0 0 0/.3) 91%,transparent),linear-gradient(transparent,rgb(0 0 0/.3) 9%,rgb(0 0 0/.75) 19%,#000 29%,#000 71%,rgb(0 0 0/.75) 81%,rgb(0 0 0/.3) 91%,transparent);
+          mask-composite:intersect}
+@media(max-width:760px){.hero video.art{width:118vw;top:42%}}
+.tint{background:var(--tint);mix-blend-mode:color}
+.shade{background:linear-gradient(rgb(13 29 22/.35),transparent 16%,transparent 52%,rgb(22 41 31/.55) 74%,var(--ground) 96%)}
+.multiply{background:var(--tint);mix-blend-mode:soft-light;opacity:.55}
+.grain{opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+
+/* 2 — 해독제 */
+.antidote{position:relative;z-index:3}
+.roofstage{position:absolute;inset:0;pointer-events:none}
+.roof{position:absolute;left:50%;top:50%;width:max(165vw,900px);aspect-ratio:1774/590;transform:translate(-50%,-52%) translateY(var(--ry,18svh)) scale(var(--rs,1.06));opacity:var(--ro,0);will-change:transform,opacity}
+.roof img{display:block;width:100%;height:100%;
+  opacity:.48;filter:saturate(.35) brightness(.6) contrast(.72) blur(.3px);
+  -webkit-mask-image:linear-gradient(transparent 0,#000 24%,#000 52%,rgb(0 0 0/.4) 70%,transparent 90%),linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);
+  -webkit-mask-composite:source-in;
+          mask-image:linear-gradient(transparent 0,#000 24%,#000 52%,rgb(0 0 0/.4) 70%,transparent 90%),linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);
+          mask-composite:intersect}
+.roof::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgb(22 41 31/.4) 72%,transparent 98%);pointer-events:none}
+.split{position:absolute;left:max(4vw,16px);right:max(4vw,16px);top:50%;transform:translateY(calc(-50% + var(--ty,24px)));display:grid;justify-items:center;gap:6px;z-index:2;padding-inline:clamp(4px,3vw,40px)}
+.split::before{content:"";position:absolute;inset:-30% 0;background:radial-gradient(50% 50% at 50% 50%,rgb(13 29 22/.72),transparent 75%);z-index:-1}
+.split::before{opacity:var(--so,0)}
+.split .ko{opacity:var(--ko,0);transition:none;font-size:clamp(15px,1.6vw,20px);font-weight:400;letter-spacing:.3em;padding-left:.3em;color:var(--mist)}
+.pair{opacity:var(--wo,0);position:relative;width:100%;display:flex;justify-content:space-between;align-items:center}
+.pair b{font-family:"Inter Tight",sans-serif;font-weight:200;font-size:clamp(30px,6.4vw,92px);line-height:1;letter-spacing:-.02em;color:var(--paper);will-change:transform}
+.arrow{position:absolute;left:50%;top:50%;height:1px;width:var(--gap,40%);background:var(--mist);transform:translate(-50%,-50%) scaleX(var(--p,0));opacity:var(--p,0)}
+.arrow::before,.arrow::after{content:"";position:absolute;top:-4px;width:8px;height:8px;border:solid var(--mist);border-width:1px 0 0 1px}
+.arrow::before{left:0;transform:rotate(-45deg)}.arrow::after{right:0;transform:rotate(135deg)}
+.intro{max-width:640px;margin:0 auto;padding-top:clamp(24px,6vh,64px) !important;position:relative;z-index:2;text-align:center;padding:0 8px clamp(60px,10vh,120px)}
+.intro h2{font-weight:300;font-size:clamp(22px,2.4vw,30px);line-height:1.35;margin:0 0 22px;text-wrap:balance}
+.intro p{margin:0 0 14px;color:rgb(233 236 223/.82)}
+.intro .en{font-size:15px;color:rgb(201 213 181/.7)}
+.note{font-size:13px;color:rgb(201 213 181/.5);margin-top:18px}
+
+/* 3 — 해독의 과정 I */
+.process{position:relative;isolation:isolate;padding:clamp(40px,8vh,96px) max(5vw,18px) clamp(64px,10vh,120px)}
+.process>header{max-width:1240px;margin:0 auto clamp(28px,5vh,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end}
+.process .kicker{margin:0;font-size:14px;color:var(--mist);opacity:.75}
+.step{margin:0;font-weight:200;font-size:clamp(32px,4.4vw,52px);line-height:1.05}
+.step .num{font-family:"Inter Tight";font-weight:200;color:var(--peach);margin-right:.35em}
+.step small{display:block;font-size:.4em;font-weight:300;color:var(--mist);margin-top:12px;letter-spacing:.02em}
+.process header p{margin:0;color:rgb(233 236 223/.78);max-width:34em}
+.works{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start}
+.work{margin:0}
+.work .frame{position:relative;border-radius:2px;overflow:hidden;background:var(--moss)}
+.work .frame::after{content:"";position:absolute;inset:0;filter:url(#paint)}
+.w1{grid-column:1/6}.w1 .frame{aspect-ratio:4/5;background:radial-gradient(60% 40% at 40% 35%,#8a935b,transparent 70%),radial-gradient(50% 40% at 60% 75%,#a25340,transparent 70%),#2b4438}
+.w2{grid-column:7/13;margin-top:18%}.w2 .frame{aspect-ratio:3/2;background:radial-gradient(50% 50% at 30% 50%,#c9d5b5,transparent 70%),radial-gradient(40% 50% at 75% 40%,#4d776c,transparent 70%),#1c3329}
+.w3{grid-column:4/9;margin-top:-4%}.w3 .frame{aspect-ratio:1;background:radial-gradient(50% 50% at 50% 45%,#d99682,transparent 68%),#40281a}
+.work figcaption{font-size:13px;color:rgb(201 213 181/.65);margin-top:10px;display:flex;justify-content:space-between;gap:12px}
+.next{max-width:1240px;margin:clamp(48px,10vh,110px) auto 0;padding-top:26px;display:flex;justify-content:space-between;gap:16px;color:rgb(233 236 223/.4);font-size:15px}
+.next b{font-weight:300;color:rgb(233 236 223/.6)}
+
+@media(max-width:760px){
+  .menu a span{display:none}
+  .split{top:50%}
+  .roof{width:max(200vw,780px)}
+  .intro{margin-top:-10px}
+  .process>header{grid-template-columns:1fr}
+  .w1,.w2,.w3{grid-column:1/-1;margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .art,.hero{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="7" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="60"/>
+  </filter>
+</svg>
+
+<header class="top">
+  <a class="sig" href="#top">이소윤 <small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="주요 메뉴">
+    <a href="#process">작품 <span class="en">Works</span></a>
+    <a href="#antidote">전시 <span class="en">Exhibitions</span></a>
+  </nav>
+</header>
+
+<div class="bgfx" id="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<main id="top">
+  <!-- 1. 물방울 → 그림으로 번짐 → 흐려짐 → 다음 물방울 -->
+  <section class="hero" data-tone="green" aria-label="이소윤 — 해독제. 물방울이 떨어지는 영상">
+    <video class="vid on" src="drop.mp4" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <video class="vid" src="drop.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="layer tint"></div>
+    <div class="layer multiply"></div>
+    <video class="art" src="painting.mp4" muted playsinline loop preload="auto" aria-hidden="true"></video>
+    <div class="layer shade"></div>
+    <div class="layer grain"></div>
+  </section>
+
+  <!-- 2. 해독제 -->
+  <section class="antidote" id="antidote" aria-labelledby="ad-title">
+    <div class="scrolly" id="scrolly">
+    <div class="stage">
+    <div class="roofstage" role="group" aria-label="해독제 — Detox와 Decoding">
+      <div class="roof" id="roof">
+        <img src="roof.webp" alt="크게 확대된 기와지붕. 기둥 중간부터 아래는 배경으로 흐려진다" width="1774" height="590" decoding="async">
+      </div>
+      <div class="split" id="split">
+        <span class="ko">해독제</span>
+        <div class="pair" id="pair">
+          <b id="wl">Detox</b>
+          <span class="arrow" id="arrow" aria-hidden="true"></span>
+          <b id="wr">Decoding</b>
+        </div>
+      </div>
+    </div>
+    </div>
+    </div>
+    <div class="intro">
+      <h2 id="ad-title">독을 빼내는 일과, 독을 읽어내는 일 사이에서</h2>
+      <p>오래 눌러 두었던 감정은 사라지지 않고 몸 어딘가에 고입니다. 해독제는 그 감정을 밖으로 흘려보내는 일(Detox)이자, 그것이 무엇이었는지 천천히 읽어내는 일(Decoding)입니다.</p>
+      <p>마주하고, 비틀고, 다시 읽어내는 과정을 회화와 드로잉, 영상과 도안으로 옮겼습니다. 아래의 작업들은 그 감정의 단계를 따라 놓여 있습니다.</p>
+      <p class="en">Between drawing the poison out and reading what it was — works arranged along the stages of an emotional detox.</p>
+      <p class="note">샘플 문구입니다 · 작가 원고로 교체 예정</p>
+    </div>
+  </section>
+
+  <!-- 3. 해독의 과정 I — 포착 -->
+  <section class="process" id="process" aria-labelledby="p1">
+    <header>
+      <div>
+        <p class="kicker">해독의 과정 — 감정의 단계를 따라</p>
+        <h2 class="step" id="p1"><span class="num">I</span>포착<small>직면 · Capture</small></h2>
+      </div>
+      <p>감정이 처음 떠오르는 순간을 붙잡는 단계. 피하지 않고 바라보는 작업들이 이곳에 놓입니다.</p>
+    </header>
+    <div class="works">
+      <figure class="work w1"><div class="frame"></div><figcaption><span>작품 이미지 자리</span><span>세로형</span></figcaption></figure>
+      <figure class="work w2"><div class="frame"></div><figcaption><span>작품 이미지 자리</span><span>가로형</span></figcaption></figure>
+      <figure class="work w3"><div class="frame"></div><figcaption><span>작품 이미지 자리</span><span>정방형</span></figcaption></figure>
+    </div>
+    <div class="next"><span><b>II 비틀기</b> · 균열</span><span class="en">다음 섹션에서 이어집니다</span></div>
+  </section>
+</main>
+
+<script>
+{
+  const hero=document.querySelector('.hero'), vids=[...document.querySelectorAll('.vid')];
+  const tones=['green','amber'];
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 순서: 물방울(초록) → 작업 영상 → 물방울(주황) → 작업 영상 → …
+     물결이 퍼지는 3초 무렵 작업 영상이 서서히 떠오르고, 약 7초 뒤 다음 물방울이 시작되며 작업 영상은 녹아 사라짐 */
+  const art=document.querySelector('.hero video.art');
+  const ART_IN=3.0, ART_LEN=10000, FADE=1800;
+  let i=0, cur=0, phase='drop';
+  if(still){ vids[0].removeAttribute('autoplay'); vids[0].pause(); }
+  else{
+    const startArt=()=>{
+      phase='art';
+      art.play().catch(()=>{});
+      art.classList.add('on');
+      // 물결은 멈추지 않고 점점 느려지며 옅어짐 (끝 프레임에서 정지하지 않도록)
+      const a=vids[cur], t0=performance.now();
+      a.style.transition='opacity 3.5s ease';
+      a.style.opacity='.35';
+      const slow=now=>{ if(phase!=='art'||vids[cur]!==a) return;
+        const k=Math.min(1,(now-t0)/1200); a.playbackRate=1-k*.9; if(k<1) requestAnimationFrame(slow); };
+      requestAnimationFrame(slow);
+      setTimeout(nextDrop,ART_LEN);
+    };
+    const nextDrop=()=>{
+      const old=vids[cur], nxt=(cur+1)%2, b=vids[nxt];
+      i=(i+1)%tones.length; hero.dataset.tone=tones[i];
+      b.currentTime=0; b.play().catch(()=>{});
+      b.classList.add('on'); old.classList.remove('on');
+      old.style.transition='opacity 1.8s ease'; old.style.opacity='0';
+      art.classList.remove('on');
+      cur=nxt; phase='drop';
+      setTimeout(()=>{ art.pause(); old.pause(); old.currentTime=0; old.playbackRate=1; old.style.opacity=''; old.style.transition=''; },FADE+100);   // 작업 영상은 멈춘 자리에서 다음 차례에 이어서 재생
+    };
+    const tick=()=>{
+      if(phase==='drop' && vids[cur].currentTime>=ART_IN) startArt();
+      requestAnimationFrame(tick);
+    };
+    vids[0].play().catch(()=>{});
+    requestAnimationFrame(tick);
+  }
+
+  /* Detox ↔ Decoding: 가운데에서 쪼개져 가장자리로 */
+  const proc=document.getElementById('process'), bgfx=document.getElementById('bgfx'), scrolly=document.getElementById('scrolly'), roof=document.getElementById('roof'), pair=document.getElementById('pair');
+  const wl=document.getElementById('wl'), wr=document.getElementById('wr'), arrow=document.getElementById('arrow');
+  let dl=0, dr=0;
+  const measure=()=>{
+    wl.style.transform=wr.style.transform='none';
+    const P=pair.getBoundingClientRect(), L=wl.getBoundingClientRect(), R=wr.getBoundingClientRect(), c=P.left+P.width/2;
+    dl=(c-4)-L.right; dr=R.left-(c+4);
+    pair.style.setProperty('--gap',Math.max(0,R.left-L.right-32)+'px');
+    update();
+  };
+  /* 스크롤 연출: 물 → (천천히) 기와 → 해독제 → Detox ↔ Decoding */
+  const split=document.getElementById('split');
+  const seg=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const update=()=>{
+    const vh=innerHeight, R=scrolly.getBoundingClientRect();
+    // 기와 장면이 끝나 화면 위로 올라가기 시작할 때부터 배경이 서서히 나타남
+    const P3=proc.getBoundingClientRect().top;
+    const g=(vh-R.bottom)/Math.max(1,(vh-R.bottom)+(P3-vh*0.15));   // 기와 장면 끝 → 세 번째 섹션 상단까지 한 번에 이어지는 그라데이션
+    bgfx.style.setProperty('--bgo',(still?1:ease(Math.min(1,Math.max(0,g)))).toFixed(3));
+    bgfx.style.setProperty('--po',(still?1:Math.min(1,Math.max(0,(vh-P3)/(vh*0.8)))).toFixed(3));
+    const p=still?1:Math.min(1,Math.max(0,(vh*0.45-R.top)/(R.height-vh+vh*0.45)));
+    const a=ease(seg(p,.06,.48));                 // 기와가 서서히 떠오름
+    roof.style.setProperty('--ro',a.toFixed(3));
+    roof.style.setProperty('--ry',((1-a)*18).toFixed(2)+'svh');
+    roof.style.setProperty('--rs',(1.06-a*.06).toFixed(4));
+    const k=ease(seg(p,.46,.62));                 // 해독제
+    split.style.setProperty('--ko',k.toFixed(3));
+    split.style.setProperty('--so',k.toFixed(3));
+    split.style.setProperty('--ty',((1-k)*24).toFixed(1)+'px');
+    const w=seg(p,.58,.86), e=1-Math.pow(1-w,3);  // 가운데에서 가장자리로
+    split.style.setProperty('--wo',Math.min(1,w*3).toFixed(3));
+    wl.style.transform=`translateX(${dl*(1-e)}px)`;
+    wr.style.transform=`translateX(${-dr*(1-e)}px)`;
+    pair.style.setProperty('--p',e.toFixed(3));
+  };
+  const ro=new ResizeObserver(measure); ro.observe(pair);
+  const top=document.querySelector('.top');
+  addEventListener('scroll',()=>{update();top.classList.toggle('solid',scrollY>hero.offsetHeight*0.8);},{passive:true});
+  document.fonts&&document.fonts.ready.then(measure);
+}
+</script>
+</body>
+</html>
