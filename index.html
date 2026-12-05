@@ -630,9 +630,8 @@ html.veiled .top{opacity:.3}
   let cur=null;   // {wrap,b,fig,show}
   const ease='cubic-bezier(.25,.75,.25,1)';
 
-  /* 천(두루마리)처럼 펼쳐지는 작품 시트 — 「glass-shell-unfold」의 펼침 부분만 참고 (껍질·균열·파편 없음)
-     32×28 격자 평면을 좌우 끝으로 갈수록 말아 둔 상태에서 시작해, Verlet + 거리 제약으로 평평하게 펼침.
-     바람은 처음에 세고 빠르게 줄고, 평면 복귀력은 처음 약하다가 점점 강해짐. 닫으면 다시 말아 넣음. */
+  /* 두루마리처럼 펼쳐지는 작품 시트 — 「glass-shell-unfold」의 말린 시트 구조만 참고 (껍질·균열·파편·바람·잔물결 없음)
+     32×28 격자를 좌우 끝으로 갈수록 말아 두고, 곡률을 0까지 줄여 그 자리에서 곧바로 평평하게 펼침. 닫으면 그 자리에서 다시 말림. */
   const a0=(w,h)=>w/h;
   function makeSheet(fig,src,w,h,imgAr){
     const m=Math.round(h*.22), cv=document.createElement('canvas');
@@ -662,12 +661,11 @@ html.veiled .top{opacity:.3}
     const flat=new Float32Array(V*3), rolled=new Float32Array(V*3), cur=new Float32Array(V*3), prev=new Float32Array(V*3), nrm=new Float32Array(V*3), uvs=new Float32Array(V*2);
     // 말린 상태: 각 행의 중앙에서 좌우 끝으로 ds를 적분, 바깥으로 갈수록 곡률이 커짐
     const ds=2*a/NX, rr=s=>.07+.32*Math.exp(-s*2.6);
-    for(let j=0;j<=NY;j++){const y=-1+2*j/NY;
-      for(let i=0;i<=NX;i++){const k=idx(i,j);flat[k*3]=-a+2*a*i/NX;flat[k*3+1]=y;flat[k*3+2]=0;uvs[k*2]=i/NX;uvs[k*2+1]=j/NY;}
-      const c=NX/2;const kc=idx(c,j);rolled[kc*3]=0;rolled[kc*3+1]=y;rolled[kc*3+2]=0;
-      for(const dir of [1,-1]){let th=0,x=0,z=0,s=0;for(let i=c+dir;i>=0&&i<=NX;i+=dir){s+=ds;th+=ds/rr(s);x+=Math.cos(th)*ds;z-=Math.sin(th)*ds;const k=idx(i,j);rolled[k*3]=x*dir;rolled[k*3+1]=y;rolled[k*3+2]=z;}}
-    }
-    cur.set(rolled);prev.set(rolled);
+    // 곡률 배율 g(1=완전히 말림, 0=평평)로 말린 모양을 만듦 — 호의 길이가 보존되어 실제로 풀리는 것처럼 보임
+    const shape=(out,g)=>{for(let j=0;j<=NY;j++){const y=-1+2*j/NY,c=NX/2,kc=idx(c,j);out[kc*3]=0;out[kc*3+1]=y;out[kc*3+2]=0;
+      for(const dir of [1,-1]){let th=0,x=0,z=0,s=0;for(let i=c+dir;i>=0&&i<=NX;i+=dir){s+=ds;th+=g*ds/rr(s);x+=Math.cos(th)*ds;z-=Math.sin(th)*ds;const k=idx(i,j);out[k*3]=x*dir;out[k*3+1]=y;out[k*3+2]=z;}}}};
+    for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const k=idx(i,j);flat[k*3]=-a+2*a*i/NX;flat[k*3+1]=-1+2*j/NY;flat[k*3+2]=0;uvs[k*2]=i/NX;uvs[k*2+1]=j/NY;}
+    shape(rolled,1);cur.set(rolled);prev.set(rolled);
     // 제약: 바로 이웃(구조) + 두 칸 떨어진 이웃(굽힘), 휴지 길이는 평평한 좌표에서
     const cons=[];const add=(p,q,k)=>{const dx=flat[p*3]-flat[q*3],dy=flat[p*3+1]-flat[q*3+1];cons.push([p,q,Math.hypot(dx,dy),k]);};
     for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const p=idx(i,j);
@@ -694,37 +692,15 @@ html.veiled .top{opacity:.3}
       gl.drawElements(gl.TRIANGLES,tris.length,gl.UNSIGNED_SHORT,0);}
     fig.append(cv);draw();
 
-    // 펼침 물리 (1/60s 고정 스텝, 최대 4 substep)
-    const P={damping:.955,wind:.7,recall:22,bounce:.45,unrollTime:2.4};
-    let mode='hold',t0=0,acc=0,last=0,raf=0,onSettle=null,closeFrom=null,closeT0=0,CLOSE=950;
-    const seed=Float32Array.from({length:V},()=>Math.random()*6.28);
-    function stepPhys(el){
-      const dt=1/60,gain=P.recall*(1+P.bounce*2)*Math.min(el/P.unrollTime,1)**2,wind=P.wind*Math.exp(-el*3.2);
-      for(let k=0;k<V;k++){for(let c=0;c<3;c++){const q=k*3+c,v=(cur[q]-prev[q])*P.damping;
-        let f=(flat[q]-cur[q])*gain; if(c===2)f+=wind*Math.sin(seed[k]+el*7)*.6;
-        prev[q]=cur[q];cur[q]+=v+f*dt*dt;}}
-      for(let it=0;it<3;it++)for(const [p,q,rest,s] of cons){const dx=cur[q*3]-cur[p*3],dy=cur[q*3+1]-cur[p*3+1],dz=cur[q*3+2]-cur[p*3+2];const d=Math.hypot(dx,dy,dz)||1e-6;const k=(d-rest)/d*.5*s;
-        cur[p*3]+=dx*k;cur[p*3+1]+=dy*k;cur[p*3+2]+=dz*k;cur[q*3]-=dx*k;cur[q*3+1]-=dy*k;cur[q*3+2]-=dz*k;}
-    }
-    function frame(now){
-      if(mode==='open'){
-        const el=(now-t0)/1000;acc+=Math.min(.1,(now-last)/1000);last=now;let n=0;
-        while(acc>=1/60&&n<4){stepPhys(el);acc-=1/60;n++;}
-        let err=0,vel=0,sum=0;for(let q=0;q<V*3;q++){const e=Math.abs(flat[q]-cur[q]);sum+=e;err=Math.max(err,e);vel=Math.max(vel,Math.abs(cur[q]-prev[q]));}
-        roll=Math.min(roll,Math.min(1,sum/(V*3)*6));
-        if(el>1.6&&onSettle){onSettle();onSettle=null;}
-        if(el>P.unrollTime&&err<.004&&vel<.0005){cur.set(flat);prev.set(flat);roll=0;draw();mode='rest';return;}   // 정확한 평면으로 수렴 후 정지
-        draw();raf=requestAnimationFrame(frame);
-      }else if(mode==='close'){
-        const k=Math.min(1,(now-closeT0)/CLOSE),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
-        for(let q=0;q<V*3;q++)cur[q]=closeFrom[q]+(rolled[q]-closeFrom[q])*e;roll=e;draw();
-        if(k<1)raf=requestAnimationFrame(frame);else{mode='done';onSettle&&onSettle();}
-      }
-    }
+    // 펼침: 곡률을 1→0으로 부드럽게 (바람·튕김·잔물결 없음)
+    let raf=0;
+    const run=(from,to,dur)=>new Promise(res=>{cancelAnimationFrame(raf);const t0=performance.now();
+      const tick=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,g=from+(to-from)*e;
+        if(g<=0){cur.set(flat);}else shape(cur,g);roll=g;draw();if(k<1)raf=requestAnimationFrame(tick);else res();};
+      raf=requestAnimationFrame(tick);});
     return {
-      get halfWidth(){let m=0;for(let k=0;k<V;k++)m=Math.max(m,Math.abs(rolled[k*3]));return m*h/2;},
-      open(delay,settled){onSettle=settled;setTimeout(()=>{mode='open';t0=last=performance.now();acc=0;raf=requestAnimationFrame(frame);},delay);},
-      close(){return new Promise(res=>{cancelAnimationFrame(raf);closeFrom=Float32Array.from(cur);closeT0=performance.now();mode='close';onSettle=res;raf=requestAnimationFrame(frame);});},
+      open(delay,done){setTimeout(()=>run(1,0,1500).then(done),delay);},
+      close(){return run(roll,1,900);},
       dispose(){cancelAnimationFrame(raf);const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();}
     };
   }
@@ -752,11 +728,9 @@ html.veiled .top{opacity:.3}
     const sheet=still?null:makeSheet(fig,img.src,w,h,ar);
     if(sheet){
       img.style.visibility='hidden';
-      const bx=(f.left+f.width/2)-(B.left+cx), by=(f.top+f.height/2)-(B.top+top+h/2);
-      const move={transform:`translate(${bx}px,${by}px)`}, up={transform:`translate(${bx*.5}px,${by*.5-14}px)`,offset:.5}, rest={transform:'none'};
-      fig.animate([move,up,rest],{duration:900,easing:ease});
-      sheet.open(740,done);   // 스킬의 sheet gate(균열 1.35s × 0.55 ≈ 0.74s)만큼 말린 채로 머문 뒤 펼침
-      cur={wrap,b,fig,show,sheet,back:[rest,move]};
+      fig.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
+      sheet.open(0,done);   // 이동 없이, 책장 정중앙에서 곧바로 펼쳐짐
+      cur={wrap,b,fig,show,sheet};
       setTimeout(()=>document.addEventListener('click',outside,true),50);
       x.addEventListener('click',e=>{e.stopPropagation();putBack();});
       return;
@@ -777,7 +751,7 @@ html.veiled .top{opacity:.3}
     const {wrap,b,fig,show,from}=cur;
     fig.classList.remove('ready'); veil.classList.remove('on'); wrap.classList.remove('open'); document.documentElement.classList.remove('veiled');
     const end=()=>{cur.sheet&&cur.sheet.dispose(); fig.remove(); b.classList.remove('lifted'); show(null); b.focus({preventScroll:true}); cur=null;};
-    if(cur.sheet){ cur.sheet.close().then(()=>fig.animate(cur.back,{duration:650,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished).then(end,end); return; }
+    if(cur.sheet){ cur.sheet.close().then(()=>fig.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'}).finished).then(end,end); return; }
     if(still) end(); else fig.animate([{transform:'none',transformOrigin:'0 0'},from],{duration:1000,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished.then(end,end);
   }
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') putBack(); });
