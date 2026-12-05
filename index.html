@@ -553,9 +553,10 @@ html.veiled .top{opacity:.3}
           c=mix(c,soft(c,vec3(texture(G,p/256.).r)),po*.09);
           o=vec4(mix(ground,c,bgo),1);}`);
       /* 이미지: 기와(마스크·필터 포함)와 작품 이미지 */
-      img=F.prog(H+`uniform sampler2D V,T;uniform vec2 res,cv;uniform vec4 rect;uniform float disp,alpha,mode;`+BLEND+`
-        void main(){vec2 u=vUv-texture(V,vUv).xy*disp;vec2 p=vec2(u.x,1.-u.y)*res;vec2 a=(p-rect.xy)/rect.zw;
-          if(a.x<0.||a.x>1.||a.y<0.||a.y>1.)discard;
+      img=F.prog(H+`uniform sampler2D V,T;uniform vec2 res,cv;uniform vec4 rect,clip;uniform float disp,alpha,mode;`+BLEND+`
+        void main(){vec2 p0=vec2(vUv.x,1.-vUv.y)*res;
+          if(p0.x<clip.x||p0.y<clip.y||p0.x>clip.x+clip.z||p0.y>clip.y+clip.w)discard;      /* 칸(검은 선) 밖으로는 번지지 않음 */
+          vec2 u=vUv-texture(V,vUv).xy*disp;vec2 p=vec2(u.x,1.-u.y)*res;vec2 a=clamp((p-rect.xy)/rect.zw,0.,1.);   /* 칸 안에서는 구멍 없이 */
           vec4 s=texture(T,(vec2(a.x,1.-a.y)-.5)*cv+.5);vec3 c=s.rgb;float m=1.;
           if(mode>.5){c=sat(c,.35);c*=.6;c=con(c,.72);c=mix(c,vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131))),.1);
             float y=a.y,x=a.x;
@@ -569,7 +570,7 @@ html.veiled .top{opacity:.3}
     const load=(src,repeat)=>{const t=F.tex(1,1,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,repeat?gl.REPEAT:0);const im=new Image();
       im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);t.ready=true;t.w=im.naturalWidth;t.h=im.naturalHeight;};im.src=src;return t;};
     const grain=load('grain.png',true);
-    const items=[...document.querySelectorAll('img[data-smudge]')].map(el=>({el,roof:el.dataset.smudge==='roof',wrap:el.closest('.roof')||el,t:load(el.currentSrc||el.src)}));
+    const items=[...document.querySelectorAll('img[data-smudge]')].map(el=>({el,roof:el.dataset.smudge==='roof',wrap:el.closest('.roof')||el,box:el.closest('.book')||el,t:load(el.currentSrc||el.src)}));
 
     cv.className='pagegl';cv.setAttribute('aria-hidden','true');document.body.insertBefore(cv,document.body.firstChild);
     const fit=()=>{cv.width=Math.max(2,Math.round(innerWidth*DPR));cv.height=Math.max(2,Math.round(innerHeight*DPR));F.resize(cv.width/cv.height);};
@@ -609,7 +610,7 @@ html.veiled .top{opacity:.3}
         if(!it.t.ready||it.el.closest('.lifted'))continue;const r=it.el.getBoundingClientRect();if(r.bottom<-200||r.top>Hh+200||r.width<2)continue;
         const al=it.roof?parseFloat(getComputedStyle(it.wrap).opacity)||0:1;if(al<.002)continue;
         u=F.use(img,null);F.bind(u,'V',F.vel,0);F.bind(u,'T',it.t,1);gl.uniform2f(u.res,W,Hh);gl.uniform1f(u.disp,.00028);
-        gl.uniform2fv(u.cv,it.roof?[1,1]:cover(it.t.w,it.t.h,r.width,r.height));gl.uniform4f(u.rect,r.left,r.top,r.width,r.height);
+        gl.uniform2fv(u.cv,it.roof?[1,1]:cover(it.t.w,it.t.h,r.width,r.height));gl.uniform4f(u.rect,r.left,r.top,r.width,r.height);{const c=it.box.getBoundingClientRect();gl.uniform4f(u.clip,c.left,c.top,c.width,c.height);}
         gl.uniform1f(u.alpha,al);gl.uniform1f(u.mode,it.roof?1:0);F.draw();
       }
       gl.disable(gl.BLEND);
@@ -632,17 +633,19 @@ html.veiled .top{opacity:.3}
   /* 천(두루마리)처럼 펼쳐지는 작품 시트 — 「glass-shell-unfold」의 펼침 부분만 참고 (껍질·균열·파편 없음)
      32×28 격자 평면을 좌우 끝으로 갈수록 말아 둔 상태에서 시작해, Verlet + 거리 제약으로 평평하게 펼침.
      바람은 처음에 세고 빠르게 줄고, 평면 복귀력은 처음 약하다가 점점 강해짐. 닫으면 다시 말아 넣음. */
-  function makeSheet(fig,src,w,h){
+  const a0=(w,h)=>w/h;
+  function makeSheet(fig,src,w,h,imgAr){
     const m=Math.round(h*.22), cv=document.createElement('canvas');
     const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
     if(!gl) return null;
     const DPR=Math.min(devicePixelRatio||1,2);
     cv.width=Math.round((w+2*m)*DPR); cv.height=Math.round((h+2*m)*DPR);
     cv.style.cssText=`position:absolute;left:${-m}px;top:${-m}px;width:${w+2*m}px;height:${h+2*m}px;pointer-events:none`;
+    const ia=imgAr||a0(w,h), cov=(w/h)>ia?[1,ia/(w/h)]:[(w/h)/ia,1];
     const NX=32,NY=28,a=w/h,ext=[(w/2+m)/(h/2),(h/2+m)/(h/2)],D=4.5;
     const VS=`#version 300 es
-      in vec3 pos;in vec3 nrm;in vec2 uv;uniform vec2 ext;uniform float D;out vec2 vUv;out vec3 vN;
-      void main(){float s=D/(D-pos.z);gl_Position=vec4(pos.xy*s/ext,-pos.z*.08,1.);vUv=uv;vN=nrm;}`;
+      in vec3 pos;in vec3 nrm;in vec2 uv;uniform vec2 ext,cov;uniform float D;out vec2 vUv;out vec3 vN;
+      void main(){float s=D/(D-pos.z);gl_Position=vec4(pos.xy*s/ext,-pos.z*.08,1.);vUv=(uv-.5)*cov+.5;vN=nrm;}`;
     const FS=`#version 300 es
       precision highp float;in vec2 vUv;in vec3 vN;uniform sampler2D T;uniform float roll;out vec4 o;
       void main(){vec3 n=normalize(vN);vec3 c=texture(T,vUv).rgb;
@@ -685,7 +688,7 @@ html.veiled .top{opacity:.3}
       const ax=cur[r*3]-cur[l*3],ay=cur[r*3+1]-cur[l*3+1],az=cur[r*3+2]-cur[l*3+2],bx=cur[u*3]-cur[d*3],by=cur[u*3+1]-cur[d*3+1],bz=cur[u*3+2]-cur[d*3+2];
       let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const L=Math.hypot(nx,ny,nz)||1;nrm[k*3]=nx/L;nrm[k*3+1]=ny/L;nrm[k*3+2]=nz/L;}};
     function draw(){normals();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
-      gl.useProgram(pr);gl.uniform2fv(U('ext'),ext);gl.uniform1f(U('D'),D);gl.uniform1f(U('roll'),roll);gl.uniform1i(U('T'),0);
+      gl.useProgram(pr);gl.uniform2fv(U('ext'),ext);gl.uniform2fv(U('cov'),cov);gl.uniform1f(U('D'),D);gl.uniform1f(U('roll'),roll);gl.uniform1i(U('T'),0);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,cur);gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferSubData(gl.ARRAY_BUFFER,0,nrm);
       gl.drawElements(gl.TRIANGLES,tris.length,gl.UNSIGNED_SHORT,0);}
@@ -731,8 +734,10 @@ html.veiled .top{opacity:.3}
     const box=wrap.querySelector('.shelfbox'), books=[...wrap.querySelectorAll('.book')], im=b.querySelector('img');
     const B=box.getBoundingClientRect(), f=b.getBoundingClientRect();
     const ar=(im.naturalWidth||2)/(im.naturalHeight||3);
-    const h=B.height*1.06, w=Math.min(h*ar,B.width*.8);
-    const cx=Math.min(Math.max(f.left-B.left+f.width/2,w/2),B.width-w/2), top=-B.height*.03;
+    // 책장 정중앙, 가로는 칸 4개(사이 간격 포함), 세로는 책장 안쪽 높이
+    const cs=getComputedStyle(wrap.querySelector('.shelf')), pad=parseFloat(cs.paddingLeft)||0, gap=parseFloat(cs.columnGap)||0;
+    const slot=(B.width-2*pad-4*gap)/5, w=slot*4+gap*3, h=B.height-2*pad;
+    const cx=B.width/2, top=pad;
     const fig=document.createElement('figure'); fig.className='lift'; fig.setAttribute('role','dialog'); fig.setAttribute('aria-label',b.dataset.title);
     fig.style.cssText=`width:${w}px;height:${h}px;left:${cx-w/2}px;top:${top}px`;
     const img=new Image(); img.src=im.currentSrc||im.src; img.alt=b.dataset.title;
@@ -744,13 +749,13 @@ html.veiled .top{opacity:.3}
     const dx=(f.left-B.left)-(cx-w/2), dy=(f.top-B.top)-top;
     const done=()=>{fig.classList.add('ready');x.focus({preventScroll:true});};
     // 천처럼 펼치기: 말린 두루마리가 칸 자리에서 앞으로 나온 뒤, 그 자리에서 천천히 펼쳐짐
-    const sheet=still?null:makeSheet(fig,img.src,w,h);
+    const sheet=still?null:makeSheet(fig,img.src,w,h,ar);
     if(sheet){
       img.style.visibility='hidden';
       const bx=(f.left+f.width/2)-(B.left+cx), by=(f.top+f.height/2)-(B.top+top+h/2);
       const move={transform:`translate(${bx}px,${by}px)`}, up={transform:`translate(${bx*.5}px,${by*.5-14}px)`,offset:.5}, rest={transform:'none'};
       fig.animate([move,up,rest],{duration:900,easing:ease});
-      sheet.open(420,done);
+      sheet.open(740,done);   // 스킬의 sheet gate(균열 1.35s × 0.55 ≈ 0.74s)만큼 말린 채로 머문 뒤 펼침
       cur={wrap,b,fig,show,sheet,back:[rest,move]};
       setTimeout(()=>document.addEventListener('click',outside,true),50);
       x.addEventListener('click',e=>{e.stopPropagation();putBack();});
