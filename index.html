@@ -169,6 +169,11 @@ html.veiled .top{opacity:.3}
 .book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
 .shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
 .shelfcap b{font-weight:400;color:var(--paper)}
+/* 포착 둘 — 가로 방향 책장: 칸 5개가 위아래로 쌓인 가로 띠, 올리면 그 띠가 위아래로 넓어짐 */
+.horiz .shelf{flex-direction:column}
+.horiz .book .spine{writing-mode:horizontal-tb;top:50%;left:14px;bottom:auto;transform:translateY(-50%)}
+.horiz .book .spine b{text-combine-upright:none;margin:0 10px 0 0}
+.shelfwrap.horiz[data-mode=pick] .book:hover img,.shelfwrap.horiz[data-mode=pick] .book:focus-visible img,.shelfwrap.horiz[data-mode=pick] .book.on img{transform:translateX(8px) scale(1.02)}
 @media(max-width:760px){.shelf{gap:10px;padding:5px}.book{box-shadow:0 0 0 5px var(--board),inset 0 10px 16px -8px rgb(0 0 0/.55)}.book .spine{left:6px;font-size:12px}.shelf li:has(.book.on){flex-grow:3.4}}
 @media(prefers-reduced-motion:reduce){.shelf li,.book img{transition:none}}
 .next{max-width:1240px;margin:clamp(48px,10vh,110px) auto 0;padding-top:26px;display:flex;justify-content:space-between;gap:16px;color:rgb(233 236 223/.4);font-size:15px}
@@ -274,7 +279,7 @@ html.veiled .top{opacity:.3}
       <p class="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
     </div>
 
-    <div class="shelfwrap" data-mode="pick">
+    <div class="shelfwrap horiz" data-mode="pick">
       <h3 class="stagehd"><span class="en">2</span>포착 둘<small class="en">Capture II</small></h3>
       <p class="hint">칸에 마우스를 올리면 펼쳐지고, 누르면 그 작품만 크게 볼 수 있습니다.</p>
       <div class="shelfbox">
@@ -680,7 +685,7 @@ html.veiled .top{opacity:.3}
     books.forEach((b,i)=>{
       b.addEventListener('pointerenter',()=>{if(!cur)show(b);}); b.addEventListener('focus',()=>{if(!cur)show(b);});
       b.addEventListener('click',()=>pull(wrap,b,show));
-      b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||cur)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
+      b.addEventListener('keydown',e=>{const d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;if(!d||cur)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
     });
     wrap.querySelector('.shelf').addEventListener('pointerleave',()=>{if(!cur)show(null);});
   }
