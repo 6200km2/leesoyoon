@@ -390,7 +390,7 @@ html.veiled .top{opacity:.6}
     roof.style.setProperty('--ry',((1-a)*18).toFixed(2)+'svh');
     roof.style.setProperty('--rs',(1.06-a*.06).toFixed(4));
     /* 해독제: 기와 처마 끝(중앙)에서 떨어지듯 시작해 아래로 내려오고, Detox ↔ Decoding이 그 뒤를 따라 내려옴 */
-    const rr=roof.getBoundingClientRect(), eave=rr.top+rr.height*.66;      // 처마 끝 선 (기와 그림의 66% 지점)
+    const rr=roof.getBoundingClientRect(), eave=rr.top+rr.height*.63;      // 처마 끝 선 (기와 그림의 63% 지점)
     split.style.setProperty('--ty','0px');
     const s0=split.getBoundingClientRect();
     const koC=s0.top+ko.offsetTop+ko.offsetHeight/2, paC=s0.top+pair.offsetTop+pair.offsetHeight/2;
