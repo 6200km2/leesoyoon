@@ -156,7 +156,7 @@ html.veiled .top{opacity:.3}
 .shelfwrap .stagehd,.shelfwrap .hint{transition:opacity 1s}
 .shelfwrap.open .stagehd,.shelfwrap.open .hint{opacity:.35}
 .lift{position:absolute;top:0;left:0;margin:0;z-index:2}
-.lift img{display:block;width:100%;height:100%;object-fit:cover}
+.lift img{display:block;width:100%;height:100%;object-fit:contain}
 .lift .vclose{position:absolute;top:-44px;right:-6px;width:44px;height:44px;border:0;background:none;color:var(--paper);font:200 34px/1 "Inter Tight",sans-serif;cursor:pointer;opacity:0;transition:opacity .6s ease}
 .lift.ready .vclose{opacity:.85}
 .lift .vclose:hover,.lift .vclose:focus-visible{opacity:1;outline:1px solid rgb(201 213 181/.5);outline-offset:-4px}
@@ -264,11 +264,11 @@ html.veiled .top{opacity:.3}
       <p class="hint">칸에 마우스를 올리면 펼쳐지고, 누르면 그 작품만 크게 볼 수 있습니다.</p>
       <div class="shelfbox">
         <ul class="shelf" aria-label="포착 1 — 작품 5점">
-          <li><button class="book" type="button" data-title="작품 이미지 자리 1" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf1.jpg" alt="작품 이미지 자리 1" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 1</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 2" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf2.jpg" alt="작품 이미지 자리 2" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 2</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 3" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf3.jpg" alt="작품 이미지 자리 3" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 3</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 4" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf4.jpg" alt="작품 이미지 자리 4" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 4</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 5" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf5.jpg" alt="작품 이미지 자리 5" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 5</span></button></li>
+          <li><button class="book" type="button" data-title="눈치제로" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf1.jpg" alt="눈치제로" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>눈치제로</span></button></li>
+          <li><button class="book" type="button" data-title="포착 1 — 작품 2" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf2.jpg" alt="포착 1 — 작품 2" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>포착 1 — 작품 2</span></button></li>
+          <li><button class="book" type="button" data-title="포착 1 — 작품 3" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf3.jpg" alt="포착 1 — 작품 3" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>포착 1 — 작품 3</span></button></li>
+          <li><button class="book" type="button" data-title="포착 1 — 작품 4" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf4.jpg" alt="포착 1 — 작품 4" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>포착 1 — 작품 4</span></button></li>
+          <li><button class="book" type="button" data-title="포착 1 — 작품 5" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf5.jpg" alt="포착 1 — 작품 5" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>포착 1 — 작품 5</span></button></li>
         </ul>
       </div>
       <p class="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
@@ -639,8 +639,10 @@ html.veiled .top{opacity:.3}
     const ar=(im.naturalWidth||2)/(im.naturalHeight||3);
     // 책장 정중앙, 가로는 칸 4개(사이 간격 포함), 세로는 책장 안쪽 높이
     const cs=getComputedStyle(wrap.querySelector('.shelf')), pad=parseFloat(cs.paddingLeft)||0, gap=parseFloat(cs.columnGap)||0;
-    const slot=(B.width-2*pad-4*gap)/5, w=slot*4+gap*3, h=B.height-2*pad;
-    const cx=B.width/2, top=pad;
+    const slot=(B.width-2*pad-4*gap)/5, bw=slot*4+gap*3, bh=B.height-2*pad;
+    // 그 틀 안에 작품 비율 그대로(잘림 없이) 맞추고, ×가 작품 모서리에 붙도록 틀을 작품 크기로
+    const w=bw/bh>ar?bh*ar:bw, h=bw/bh>ar?bh:bw/ar;
+    const cx=B.width/2, top=pad+(bh-h)/2;
     const fig=document.createElement('figure'); fig.className='lift'; fig.setAttribute('role','dialog'); fig.setAttribute('aria-label',b.dataset.title);
     fig.style.cssText=`width:${w}px;height:${h}px;left:${cx-w/2}px;top:${top}px`;
     const img=new Image(); img.src=im.currentSrc||im.src; img.alt=b.dataset.title;
