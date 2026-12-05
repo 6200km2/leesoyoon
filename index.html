@@ -144,27 +144,26 @@ main{position:relative;z-index:1}
 .book .spine b{font-family:"Inter Tight";font-weight:300;margin-bottom:10px;color:var(--peach);text-combine-upright:all}
 .shelfwrap[data-mode=pick] li:has(.book:hover),.shelfwrap[data-mode=pick] li:has(.book:focus-visible),.shelfwrap[data-mode=pick] li:has(.book.on){flex-grow:3}
 .shelfwrap[data-mode=pick] .book:hover img,.shelfwrap[data-mode=pick] .book:focus-visible img,.shelfwrap[data-mode=pick] .book.on img{transform:translateY(-6px) scale(1.02)}
-/* 작품 보기 오버레이 — 화면 전체에 톤다운 막이 덮이고, 그 위로 고른 작품만 떠오름. 설명은 왼쪽 아래, 작품 밖 아무 곳이나 누르면 책장으로 */
-.viewer{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(56px,8vh,96px) clamp(16px,6vw,96px) clamp(140px,20vh,200px);
-  background:rgb(10 21 16/.78);transition:opacity .5s ease}
-.viewer.out{opacity:0}
-.viewer .vclose,.viewer .vinfo{transition:opacity .45s ease .35s}
-.viewer.out .vclose,.viewer.out .vinfo,.viewer.rising .vclose,.viewer.rising .vinfo{opacity:0;transition-delay:0s}
+/* 작품 꺼내 보기 — 화면은 그대로, 페이지는 살짝 톤다운되고 고른 칸의 작품이 책장 위로 천천히 꺼내짐.
+   설명은 책장 왼쪽 아래(캡션 자리), 작품 밖 아무 곳이나 누르면 다시 꽂힘 */
+.veil{position:fixed;inset:0;z-index:30;background:rgb(10 21 16/.55);opacity:0;pointer-events:none;transition:opacity 1s ease}
+.veil.on{opacity:1}
+.shelfwrap.open{position:relative;z-index:31}
+.shelfwrap .shelf{transition:opacity 1s ease,filter 1s ease}
+.shelfwrap.open .shelf{opacity:.32;filter:saturate(.5)}
+.shelfwrap .stagehd,.shelfwrap .hint{transition:opacity 1s}
+.shelfwrap.open .stagehd,.shelfwrap.open .hint{opacity:.35}
+.lift{position:absolute;top:0;left:0;margin:0;z-index:2}
+.lift img{display:block;width:100%;height:100%;object-fit:cover}
+.lift .vclose{position:absolute;top:-44px;right:-6px;width:44px;height:44px;border:0;background:none;color:var(--paper);font:200 34px/1 "Inter Tight",sans-serif;cursor:pointer;opacity:0;transition:opacity .6s ease}
+.lift.ready .vclose{opacity:.85}
+.lift .vclose:hover,.lift .vclose:focus-visible{opacity:1;outline:1px solid rgb(201 213 181/.5);outline-offset:-4px}
+.shelfcap.detail{display:block}
+.shelfcap.detail .vnum{display:block;color:var(--peach);font-family:"Inter Tight";margin-bottom:4px}
+.shelfcap.detail b{display:block;font-weight:300;font-size:clamp(19px,1.8vw,24px);margin-bottom:4px;color:var(--paper)}
+.shelfcap.detail .vdesc{display:block;margin-top:8px;font-size:15px;max-width:34em;color:rgb(233 236 223/.82)}
 .book.lifted img{visibility:hidden}
-.viewer[hidden]{display:none}
-.viewer figure{position:relative;margin:0;max-width:100%;max-height:100%;display:flex}
-.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;transform-origin:center}
-.vclose{position:absolute;top:-46px;right:-8px;width:44px;height:44px;border:0;background:none;color:var(--paper);font:200 34px/1 "Inter Tight",sans-serif;cursor:pointer;opacity:.8}
-.vclose:hover,.vclose:focus-visible{opacity:1;outline:1px solid rgb(201 213 181/.5);outline-offset:-4px}
-.vinfo{position:fixed;left:max(4vw,18px);bottom:clamp(24px,5vh,48px);max-width:min(440px,calc(100vw - 36px));pointer-events:auto}
-.vinfo .vnum{font-size:13px;color:var(--peach);font-family:"Inter Tight";font-weight:300;margin:0 0 6px}
-.vinfo h3{margin:0 0 6px;font-weight:300;font-size:clamp(20px,2vw,26px);line-height:1.25}
-.vinfo .vmeta{margin:0 0 10px;font-size:13px;color:var(--mist);opacity:.8}
-.vinfo .vdesc{margin:0;font-size:15px;color:rgb(233 236 223/.82)}
-@keyframes vfade{from{opacity:0}}
-@keyframes vin{from{opacity:0;transform:translateY(24px) scale(.96)}}
-@media(prefers-reduced-motion:reduce){.viewer,.viewer .vclose,.viewer .vinfo{transition:none}}
-@media(max-width:600px){.vclose{top:-44px;right:-4px}}
+@media(prefers-reduced-motion:reduce){.veil,.shelfwrap .shelf{transition:none}}
 .book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
 .shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
 .shelfcap b{font-weight:400;color:var(--paper)}
@@ -304,11 +303,7 @@ main{position:relative;z-index:1}
     <div class="next"><span><b>II 비틀기</b> · 균열</span><span class="en">다음 섹션에서 이어집니다</span></div>
   </section>
 </main>
-
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle" hidden>
-  <figure><img id="vimg" alt=""><button class="vclose" id="vclose" type="button" aria-label="닫고 책장으로 돌아가기">×</button></figure>
-  <div class="vinfo"><p class="vnum en" id="vnum"></p><h3 id="vtitle"></h3><p class="vmeta" id="vmeta"></p><p class="vdesc" id="vdesc"></p></div>
-</div>
+<div class="veil" id="veil" aria-hidden="true"></div>
 
 <script>
 {
@@ -624,48 +619,65 @@ main{position:relative;z-index:1}
 }
 </script>
 <script>
-/* 포착 3단계 — 모두 같은 책장 동작: 올리면(포커스) 칸이 펼쳐지고, 누르면 그 작품만 팝업으로 */
+/* 포착 3단계 — 모두 같은 책장 동작: 올리면(포커스) 칸이 펼쳐지고,
+   누르면 화면 전환 없이 그 자리에서 작품이 책장 위로 천천히 꺼내짐 */
 {
-  const V=document.getElementById('viewer'),vimg=document.getElementById('vimg'),vclose=document.getElementById('vclose');
-  const vt=document.getElementById('vtitle'),vm=document.getElementById('vmeta'),vd=document.getElementById('vdesc'),vn=document.getElementById('vnum');
-  let back=null;
-  const open=b=>{
-    const im=b.querySelector('img'),list=[...b.closest('.shelf').querySelectorAll('.book')],stage=[...document.querySelectorAll('.shelfwrap')].indexOf(b.closest('.shelfwrap'))+1;
-    vimg.src=im.currentSrc||im.src; vimg.alt=b.dataset.title;
-    vn.textContent='포착 '+stage+' · '+(list.indexOf(b)+1)+' / '+list.length; vt.textContent=b.dataset.title; vm.textContent=b.dataset.meta; vd.textContent=b.dataset.desc||'';
-    back=b; V.hidden=false; V.classList.add('out','rising'); document.documentElement.style.overflow='hidden';
-    requestAnimationFrame(()=>{ V.classList.remove('out'); lift(b,false).then(()=>V.classList.remove('rising')); });
-    b.classList.add('lifted'); vclose.focus({preventScroll:true});
-  };
-  /* 책장 칸 자리에서 그대로 떠오르고(열기), 다시 그 칸으로 내려앉음(닫기) */
+  const veil=document.getElementById('veil');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lift=(b,down)=>{
-    if(still) return Promise.resolve();
-    const f=b.getBoundingClientRect(), t=vimg.getBoundingClientRect();
-    const dx=(f.left+f.width/2)-(t.left+t.width/2), dy=(f.top+f.height/2)-(t.top+t.height/2), k=Math.max(.05,f.height/t.height);
-    const from={transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:.85}, to={transform:'none',opacity:1};
-    return vimg.animate(down?[to,from]:[from,to],{duration:down?520:720,easing:down?'cubic-bezier(.5,0,.75,0)':'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{});
-  };
-  let closing=false;
-  const close=()=>{ if(V.hidden||closing)return; closing=true; V.classList.add('rising');
-    setTimeout(()=>V.classList.add('out'),180);
-    lift(back,true).then(()=>{ V.hidden=true; V.classList.remove('out','rising'); vimg.getAnimations().forEach(a=>a.cancel());
-      back.classList.remove('lifted'); document.documentElement.style.overflow=''; back.focus({preventScroll:true}); closing=false; }); };
-  vclose.addEventListener('click',close);
-  V.addEventListener('click',e=>{ if(e.target!==vimg) close(); });   // 작품 이미지 말고 아무 곳이나 누르면 책장으로
-  V.addEventListener('keydown',e=>{ if(e.key==='Escape')close(); if(e.key==='Tab'){e.preventDefault();vclose.focus();} });
+  let cur=null;   // {wrap,b,fig,show}
+  const ease='cubic-bezier(.25,.75,.25,1)';
+
+  function pull(wrap,b,show){
+    if(cur) return;
+    const box=wrap.querySelector('.shelfbox'), books=[...wrap.querySelectorAll('.book')], im=b.querySelector('img');
+    const B=box.getBoundingClientRect(), f=b.getBoundingClientRect();
+    const ar=(im.naturalWidth||2)/(im.naturalHeight||3);
+    const h=B.height*1.06, w=Math.min(h*ar,B.width*.8);
+    const cx=Math.min(Math.max(f.left-B.left+f.width/2,w/2),B.width-w/2), top=-B.height*.03;
+    const fig=document.createElement('figure'); fig.className='lift'; fig.setAttribute('role','dialog'); fig.setAttribute('aria-label',b.dataset.title);
+    fig.style.cssText=`width:${w}px;height:${h}px;left:${cx-w/2}px;top:${top}px`;
+    const img=new Image(); img.src=im.currentSrc||im.src; img.alt=b.dataset.title;
+    const x=document.createElement('button'); x.type='button'; x.className='vclose'; x.setAttribute('aria-label','책장에 다시 꽂기'); x.textContent='×';
+    fig.append(img,x); box.append(fig);
+    b.classList.add('lifted'); wrap.classList.add('open'); veil.classList.add('on');
+    const stage=[...document.querySelectorAll('.shelfwrap')].indexOf(wrap)+1;
+    show(b,{stage,detail:true});
+    // 칸 자리에서 → 앞으로 꺼내지며 커짐 (빠르지 않게)
+    const dx=(f.left-B.left)-(cx-w/2), dy=(f.top-B.top)-top;
+    const from={transform:`translate(${dx}px,${dy}px) scale(${f.width/w},${f.height/h})`,transformOrigin:'0 0'};
+    const mid={transform:`translate(${dx*.55}px,${dy*.4-18}px) scale(${(f.width/w)*.4+.6},${(f.height/h)*.6+.4})`,transformOrigin:'0 0',offset:.45};
+    const to={transform:'none',transformOrigin:'0 0'};
+    const done=()=>{fig.classList.add('ready');x.focus({preventScroll:true});};
+    if(still) done(); else fig.animate([from,mid,to],{duration:1300,easing:ease}).finished.then(done,done);
+    cur={wrap,b,fig,show,from};
+    setTimeout(()=>document.addEventListener('click',outside,true),50);
+    x.addEventListener('click',e=>{e.stopPropagation();putBack();});
+  }
+  function outside(e){ if(cur&&!e.target.closest('.lift img')){ e.preventDefault(); e.stopPropagation(); putBack(); } }
+  function putBack(){
+    if(!cur||cur.closing) return; cur.closing=true;
+    document.removeEventListener('click',outside,true);
+    const {wrap,b,fig,show,from}=cur;
+    fig.classList.remove('ready'); veil.classList.remove('on'); wrap.classList.remove('open');
+    const end=()=>{fig.remove(); b.classList.remove('lifted'); show(null); b.focus({preventScroll:true}); cur=null;};
+    if(still) end(); else fig.animate([{transform:'none',transformOrigin:'0 0'},from],{duration:1000,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished.then(end,end);
+  }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') putBack(); });
 
   for(const wrap of document.querySelectorAll('.shelfwrap')){
     const cap=wrap.querySelector('.shelfcap'),books=[...wrap.querySelectorAll('.book')],idle=cap.innerHTML;
-    const show=b=>{ if(!b){cap.innerHTML=idle;return;} const i=books.indexOf(b); cap.textContent='';
+    const show=(b,o)=>{ cap.classList.toggle('detail',!!(o&&o.detail)); if(!b){cap.innerHTML=idle;return;} const i=books.indexOf(b); cap.textContent='';
+      if(o&&o.detail){ const n=document.createElement('span'),t=document.createElement('b'),m=document.createElement('span'),d=document.createElement('span');
+        n.className='vnum'; n.textContent='포착 '+o.stage+' · '+(i+1)+' / '+books.length; t.textContent=b.dataset.title; m.textContent=b.dataset.meta; d.className='vdesc'; d.textContent=b.dataset.desc||'';
+        cap.append(n,t,m,d); return; }
       const l=document.createElement('span'),r=document.createElement('span'),t=document.createElement('b');
       t.textContent=b.dataset.title; l.append(t,document.createTextNode(' · '+b.dataset.meta)); r.textContent=(i+1)+' / '+books.length; cap.append(l,r); };
     books.forEach((b,i)=>{
-      b.addEventListener('pointerenter',()=>show(b)); b.addEventListener('focus',()=>show(b));
-      b.addEventListener('click',()=>open(b));
-      b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
+      b.addEventListener('pointerenter',()=>{if(!cur)show(b);}); b.addEventListener('focus',()=>{if(!cur)show(b);});
+      b.addEventListener('click',()=>pull(wrap,b,show));
+      b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||cur)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
     });
-    wrap.querySelector('.shelf').addEventListener('pointerleave',()=>show(null));
+    wrap.querySelector('.shelf').addEventListener('pointerleave',()=>{if(!cur)show(null);});
   }
 }
 </script>
