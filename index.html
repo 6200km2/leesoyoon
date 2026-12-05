@@ -14,7 +14,6 @@
    COLOUR and TYPE: 1차 톤다운 그린(숲·안개), 2차 엠버(테라코타·살구) / Noto Sans KR 가는 굵기 + Inter Tight
    LAYOUT: 전체 폭 밴드 3개 — 히어로 영상, 기와와 Detox↔Decoding, 해독의 과정 I 진입 */
 @property --tint{syntax:'<color>';inherits:true;initial-value:#4d776c}
-@property --r{syntax:'<length>';inherits:false;initial-value:0px}
 @property --glow{syntax:'<color>';inherits:true;initial-value:#c9d5b5}
 :root{color-scheme:dark;
   --deep:#0d1d16;--ground:#16291f;--moss:#2b4438;--fog:#4d776c;--sage:#8a935b;--mist:#c9d5b5;--paper:#e9ecdf;
@@ -145,23 +144,23 @@ main{position:relative;z-index:1}
 .book .spine b{font-family:"Inter Tight";font-weight:300;margin-bottom:10px;color:var(--peach);text-combine-upright:all}
 .shelfwrap[data-mode=pick] li:has(.book:hover),.shelfwrap[data-mode=pick] li:has(.book:focus-visible),.shelfwrap[data-mode=pick] li:has(.book.on){flex-grow:3}
 .shelfwrap[data-mode=pick] .book:hover img,.shelfwrap[data-mode=pick] .book:focus-visible img,.shelfwrap[data-mode=pick] .book.on img{transform:translateY(-6px) scale(1.02)}
-/* 2 꺼내 보기: 칸은 그대로, 누르면 작품이 책장 앞으로 나옴 */
-.shelfwrap[data-mode=pull] .book:hover img,.shelfwrap[data-mode=pull] .book:focus-visible img{transform:translateY(-10px)}
-.shelfwrap[data-mode=pull] .shelf{transition:opacity .6s,filter .6s}
-.shelfwrap[data-mode=pull].open .shelf{opacity:.28;filter:blur(2px)}
-.pulled{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.pulled[hidden]{display:none}
-.pulled img{max-width:74%;max-height:90%;object-fit:contain;box-shadow:0 30px 60px -20px rgb(0 0 0/.7);animation:pullout .7s cubic-bezier(.2,.8,.2,1)}
-@keyframes pullout{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
-.pulled button{position:absolute;width:44px;height:44px;border:0;border-radius:50%;background:rgb(13 29 22/.6);color:var(--paper);font:300 24px/1 "Inter Tight",sans-serif;cursor:pointer}
-.pulled button:hover,.pulled button:focus-visible{background:rgb(77 119 108/.7);outline:none}
-.pclose{top:10px;right:10px}.pnav.prev{left:10px;top:50%;transform:translateY(-50%)}.pnav.nextw{right:10px;top:50%;transform:translateY(-50%)}
-/* 3 비춰 보기: 어둠 위에 커서를 따라가는 빛 */
-.dark{position:absolute;inset:0;pointer-events:none;border-radius:2px;--x:50%;--y:50%;--r:0px;
-  background:radial-gradient(circle var(--r) at var(--x) var(--y),transparent 0,rgb(10 21 16/.35) 55%,rgb(10 21 16/.94) 100%);transition:--r .5s ease}
-.shelfwrap[data-mode=light] .shelfbox{touch-action:pan-y}
-.shelfwrap[data-mode=light] .book .spine{opacity:.25}
-.shelfwrap[data-mode=light] .book.lit .spine{opacity:1}
+/* 작품 보기 팝업 — 나머지는 흐려지고 고른 작품만. 설명은 왼쪽 아래, 바깥 아무 곳이나 누르면 책장으로 */
+.viewer{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(56px,8vh,96px) clamp(16px,6vw,96px) clamp(140px,20vh,200px);
+  background:rgb(10 21 16/.62);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8);animation:vfade .45s ease}
+.viewer[hidden]{display:none}
+.viewer figure{position:relative;margin:0;max-width:100%;max-height:100%;display:flex}
+.viewer img{display:block;max-width:min(100%,1100px);max-height:calc(100svh - clamp(56px,8vh,96px) - clamp(140px,20vh,200px));object-fit:contain;box-shadow:0 40px 80px -30px rgb(0 0 0/.75);animation:vin .6s cubic-bezier(.2,.8,.2,1)}
+.vclose{position:absolute;top:-18px;right:-18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);color:var(--deep);font:300 24px/1 "Inter Tight",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.35)}
+.vclose:hover,.vclose:focus-visible{background:var(--mist);outline:none}
+.vinfo{position:fixed;left:max(4vw,18px);bottom:clamp(24px,5vh,48px);max-width:min(440px,calc(100vw - 36px));pointer-events:auto}
+.vinfo .vnum{font-size:13px;color:var(--peach);font-family:"Inter Tight";font-weight:300;margin:0 0 6px}
+.vinfo h3{margin:0 0 6px;font-weight:300;font-size:clamp(20px,2vw,26px);line-height:1.25}
+.vinfo .vmeta{margin:0 0 10px;font-size:13px;color:var(--mist);opacity:.8}
+.vinfo .vdesc{margin:0;font-size:15px;color:rgb(233 236 223/.82)}
+@keyframes vfade{from{opacity:0}}
+@keyframes vin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.viewer,.viewer img{animation:none}}
+@media(max-width:600px){.vclose{top:-14px;right:-6px}}
 .book:focus-visible{outline:1px solid var(--mist);outline-offset:9px}
 .shelfcap{display:flex;justify-content:space-between;gap:16px;width:min(100%,112svh,1180px);margin:18px auto 0;font-size:13px;color:rgb(201 213 181/.7);min-height:1.6em}
 .shelfcap b{font-weight:400;color:var(--paper)}
@@ -255,59 +254,57 @@ main{position:relative;z-index:1}
       <p>감정이 처음 떠오르는 순간을 붙잡는 단계. 피하지 않고 바라보는 작업들이 이곳에 놓입니다.</p>
     </header>
     <div class="shelfwrap" data-mode="pick">
-      <h3 class="stagehd"><span class="en">1</span>고르기<small class="en">Choose</small></h3>
-      <p class="hint">칸에 마우스를 올리면 그 칸이 펼쳐집니다. 모바일에서는 탭하세요.</p>
+      <h3 class="stagehd"><span class="en">1</span>포착 하나<small class="en">Capture I</small></h3>
+      <p class="hint">칸에 마우스를 올리면 펼쳐지고, 누르면 그 작품만 크게 볼 수 있습니다.</p>
       <div class="shelfbox">
-        <ul class="shelf" aria-label="포착 1 — 고르기. 작품 5점">
-          <li><button class="book" type="button" data-title="작품 이미지 자리 1" data-meta="연도 · 매체 · 크기"><img src="shelf1.jpg" alt="작품 이미지 자리 1" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 1</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 2" data-meta="연도 · 매체 · 크기"><img src="shelf2.jpg" alt="작품 이미지 자리 2" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 2</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 3" data-meta="연도 · 매체 · 크기"><img src="shelf3.jpg" alt="작품 이미지 자리 3" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 3</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 4" data-meta="연도 · 매체 · 크기"><img src="shelf4.jpg" alt="작품 이미지 자리 4" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 4</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 5" data-meta="연도 · 매체 · 크기"><img src="shelf5.jpg" alt="작품 이미지 자리 5" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 5</span></button></li>
+        <ul class="shelf" aria-label="포착 1 — 작품 5점">
+          <li><button class="book" type="button" data-title="작품 이미지 자리 1" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf1.jpg" alt="작품 이미지 자리 1" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 1</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 2" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf2.jpg" alt="작품 이미지 자리 2" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 2</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 3" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf3.jpg" alt="작품 이미지 자리 3" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 3</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 4" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf4.jpg" alt="작품 이미지 자리 4" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 4</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 5" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf5.jpg" alt="작품 이미지 자리 5" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 5</span></button></li>
         </ul>
       </div>
       <p class="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
     </div>
 
-    <div class="shelfwrap" data-mode="pull">
-      <h3 class="stagehd"><span class="en">2</span>꺼내 보기<small class="en">Pull out</small></h3>
-      <p class="hint">칸을 누르면 작품이 책장 밖으로 꺼내져 크게 보입니다.</p>
+    <div class="shelfwrap" data-mode="pick">
+      <h3 class="stagehd"><span class="en">2</span>포착 둘<small class="en">Capture II</small></h3>
+      <p class="hint">칸에 마우스를 올리면 펼쳐지고, 누르면 그 작품만 크게 볼 수 있습니다.</p>
       <div class="shelfbox">
-        <ul class="shelf" aria-label="포착 2 — 꺼내 보기. 작품 5점">
-          <li><button class="book" type="button" data-title="작품 이미지 자리 6" data-meta="연도 · 매체 · 크기"><img src="shelf6.jpg" alt="작품 이미지 자리 6" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 6</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 7" data-meta="연도 · 매체 · 크기"><img src="shelf7.jpg" alt="작품 이미지 자리 7" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 7</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 8" data-meta="연도 · 매체 · 크기"><img src="shelf8.jpg" alt="작품 이미지 자리 8" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 8</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 9" data-meta="연도 · 매체 · 크기"><img src="shelf9.jpg" alt="작품 이미지 자리 9" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 9</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 10" data-meta="연도 · 매체 · 크기"><img src="shelf10.jpg" alt="작품 이미지 자리 10" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 10</span></button></li>
+        <ul class="shelf" aria-label="포착 2 — 작품 5점">
+          <li><button class="book" type="button" data-title="작품 이미지 자리 6" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf6.jpg" alt="작품 이미지 자리 6" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 6</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 7" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf7.jpg" alt="작품 이미지 자리 7" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 7</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 8" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf8.jpg" alt="작품 이미지 자리 8" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 8</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 9" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf9.jpg" alt="작품 이미지 자리 9" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 9</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 10" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf10.jpg" alt="작품 이미지 자리 10" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 10</span></button></li>
         </ul>
-        <div class="pulled" hidden role="dialog" aria-modal="false" aria-label="꺼낸 작품">
-          <img alt="">
-          <button class="pclose" type="button" aria-label="책장에 다시 꽂기">×</button>
-          <button class="pnav prev" type="button" aria-label="이전 작품">‹</button>
-          <button class="pnav nextw" type="button" aria-label="다음 작품">›</button>
-        </div>
       </div>
-      <p class="shelfcap" aria-live="polite"><span>작품을 하나 꺼내 보세요</span><span>5점</span></p>
+      <p class="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
     </div>
 
-    <div class="shelfwrap" data-mode="light">
-      <h3 class="stagehd"><span class="en">3</span>비춰 보기<small class="en">Light</small></h3>
-      <p class="hint">책장이 어둠 속에 있습니다. 커서(손가락)를 움직여 빛을 비추며 작품을 찾아보세요.</p>
+    <div class="shelfwrap" data-mode="pick">
+      <h3 class="stagehd"><span class="en">3</span>포착 셋<small class="en">Capture III</small></h3>
+      <p class="hint">칸에 마우스를 올리면 펼쳐지고, 누르면 그 작품만 크게 볼 수 있습니다.</p>
       <div class="shelfbox">
-        <ul class="shelf" aria-label="포착 3 — 비춰 보기. 작품 5점">
-          <li><button class="book" type="button" data-title="작품 이미지 자리 11" data-meta="연도 · 매체 · 크기"><img src="shelf11.jpg" alt="작품 이미지 자리 11" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 11</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 12" data-meta="연도 · 매체 · 크기"><img src="shelf12.jpg" alt="작품 이미지 자리 12" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 12</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 13" data-meta="연도 · 매체 · 크기"><img src="shelf13.jpg" alt="작품 이미지 자리 13" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 13</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 14" data-meta="연도 · 매체 · 크기"><img src="shelf14.jpg" alt="작품 이미지 자리 14" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 14</span></button></li>
-          <li><button class="book" type="button" data-title="작품 이미지 자리 15" data-meta="연도 · 매체 · 크기"><img src="shelf15.jpg" alt="작품 이미지 자리 15" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 15</span></button></li>
+        <ul class="shelf" aria-label="포착 3 — 작품 5점">
+          <li><button class="book" type="button" data-title="작품 이미지 자리 11" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf11.jpg" alt="작품 이미지 자리 11" data-smudge loading="lazy" decoding="async"><span class="spine"><b>I</b>작품 이미지 자리 11</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 12" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf12.jpg" alt="작품 이미지 자리 12" data-smudge loading="lazy" decoding="async"><span class="spine"><b>II</b>작품 이미지 자리 12</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 13" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf13.jpg" alt="작품 이미지 자리 13" data-smudge loading="lazy" decoding="async"><span class="spine"><b>III</b>작품 이미지 자리 13</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 14" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf14.jpg" alt="작품 이미지 자리 14" data-smudge loading="lazy" decoding="async"><span class="spine"><b>IV</b>작품 이미지 자리 14</span></button></li>
+          <li><button class="book" type="button" data-title="작품 이미지 자리 15" data-meta="연도 · 매체 · 크기" data-desc="작품 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다." aria-haspopup="dialog"><img src="shelf15.jpg" alt="작품 이미지 자리 15" data-smudge loading="lazy" decoding="async"><span class="spine"><b>V</b>작품 이미지 자리 15</span></button></li>
         </ul>
-        <div class="dark" aria-hidden="true"></div>
       </div>
-      <p class="shelfcap" aria-live="polite"><span>빛을 움직여 작품을 찾아보세요</span><span>5점</span></p>
+      <p class="shelfcap" aria-live="polite"><span>책장에서 작품을 하나 골라 보세요</span><span>5점</span></p>
     </div>
     <div class="next"><span><b>II 비틀기</b> · 균열</span><span class="en">다음 섹션에서 이어집니다</span></div>
   </section>
 </main>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle" hidden>
+  <figure><img id="vimg" alt=""><button class="vclose" id="vclose" type="button" aria-label="닫고 책장으로 돌아가기">×</button></figure>
+  <div class="vinfo"><p class="vnum en" id="vnum"></p><h3 id="vtitle"></h3><p class="vmeta" id="vmeta"></p><p class="vdesc" id="vdesc"></p></div>
+</div>
 
 <script>
 {
@@ -623,53 +620,33 @@ main{position:relative;z-index:1}
 }
 </script>
 <script>
-/* 포착 3단계 — 같은 책장, 보는 방법만 다름
-   1 고르기: 올리면(탭하면) 칸이 펼쳐짐 · 2 꺼내 보기: 누르면 작품이 책장 밖으로 · 3 비춰 보기: 커서의 빛으로 찾기 */
+/* 포착 3단계 — 모두 같은 책장 동작: 올리면(포커스) 칸이 펼쳐지고, 누르면 그 작품만 팝업으로 */
 {
+  const V=document.getElementById('viewer'),vimg=document.getElementById('vimg'),vclose=document.getElementById('vclose');
+  const vt=document.getElementById('vtitle'),vm=document.getElementById('vmeta'),vd=document.getElementById('vdesc'),vn=document.getElementById('vnum');
+  let back=null;
+  const open=b=>{
+    const im=b.querySelector('img'),list=[...b.closest('.shelf').querySelectorAll('.book')],stage=[...document.querySelectorAll('.shelfwrap')].indexOf(b.closest('.shelfwrap'))+1;
+    vimg.src=im.currentSrc||im.src; vimg.alt=b.dataset.title;
+    vn.textContent='포착 '+stage+' · '+(list.indexOf(b)+1)+' / '+list.length; vt.textContent=b.dataset.title; vm.textContent=b.dataset.meta; vd.textContent=b.dataset.desc||'';
+    back=b; V.hidden=false; document.documentElement.style.overflow='hidden'; vclose.focus({preventScroll:true});
+  };
+  const close=()=>{ if(V.hidden)return; V.hidden=true; document.documentElement.style.overflow=''; back&&back.focus({preventScroll:true}); };
+  vclose.addEventListener('click',close);
+  V.addEventListener('click',e=>{ if(e.target!==vimg) close(); });   // 작품 이미지 말고 아무 곳이나 누르면 책장으로
+  V.addEventListener('keydown',e=>{ if(e.key==='Escape')close(); if(e.key==='Tab'){e.preventDefault();vclose.focus();} });
+
   for(const wrap of document.querySelectorAll('.shelfwrap')){
-    const mode=wrap.dataset.mode, cap=wrap.querySelector('.shelfcap'), books=[...wrap.querySelectorAll('.book')], idle=cap.innerHTML;
+    const cap=wrap.querySelector('.shelfcap'),books=[...wrap.querySelectorAll('.book')],idle=cap.innerHTML;
     const show=b=>{ if(!b){cap.innerHTML=idle;return;} const i=books.indexOf(b); cap.textContent='';
       const l=document.createElement('span'),r=document.createElement('span'),t=document.createElement('b');
       t.textContent=b.dataset.title; l.append(t,document.createTextNode(' · '+b.dataset.meta)); r.textContent=(i+1)+' / '+books.length; cap.append(l,r); };
-    books.forEach((b,i)=>b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||wrap.classList.contains('open'))return;e.preventDefault();books[(i+d+books.length)%books.length].focus();}));
-
-    if(mode==='pick'){
-      const current=()=>books.find(b=>b.classList.contains('on'));
-      books.forEach(b=>{
-        b.setAttribute('aria-pressed','false');
-        b.addEventListener('pointerenter',()=>show(b)); b.addEventListener('focus',()=>show(b));
-        b.addEventListener('click',()=>{const on=!b.classList.contains('on');books.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');});
-          if(on){b.classList.add('on');b.setAttribute('aria-pressed','true');} show(on?b:null);});
-      });
-      wrap.querySelector('.shelf').addEventListener('pointerleave',()=>show(current()));
-    }
-
-    if(mode==='pull'){
-      const box=wrap.querySelector('.pulled'), im=box.querySelector('img'); let cur=-1;
-      const open=i=>{cur=(i+books.length)%books.length;const b=books[cur],src=b.querySelector('img');
-        im.src=src.currentSrc||src.src; im.alt=b.dataset.title; im.style.animation='none'; im.offsetWidth; im.style.animation='';
-        box.hidden=false; wrap.classList.add('open'); wrap.querySelector('.shelf').inert=true; show(b); box.querySelector('.pclose').focus({preventScroll:true});};
-      const close=()=>{if(box.hidden)return;box.hidden=true;wrap.classList.remove('open');wrap.querySelector('.shelf').inert=false;show(null);books[cur].focus({preventScroll:true});};
-      books.forEach((b,i)=>{ b.addEventListener('click',()=>open(i)); b.setAttribute('aria-haspopup','dialog'); });
-      box.querySelector('.pclose').addEventListener('click',close);
-      box.querySelector('.prev').addEventListener('click',()=>open(cur-1));
-      box.querySelector('.nextw').addEventListener('click',()=>open(cur+1));
-      box.addEventListener('click',e=>{if(e.target===box)close();});
-      box.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')open(cur+1);else if(e.key==='ArrowLeft')open(cur-1);});
-    }
-
-    if(mode==='light'){
-      const dark=wrap.querySelector('.dark'), bx=wrap.querySelector('.shelfbox');
-      const R=()=>Math.max(110,bx.clientWidth*.17)+'px';
-      const lightAt=(x,y)=>{dark.style.setProperty('--x',x+'px');dark.style.setProperty('--y',y+'px');dark.style.setProperty('--r',R());
-        let hit=null; for(const b of books){const r=b.getBoundingClientRect(),br=bx.getBoundingClientRect();const lx=r.left-br.left,rx=r.right-br.left;const on=x>=lx&&x<=rx;b.classList.toggle('lit',on);if(on)hit=b;} show(hit);};
-      const off=()=>{dark.style.setProperty('--r','0px');books.forEach(b=>b.classList.remove('lit'));show(null);};
-      bx.addEventListener('pointermove',e=>{const r=bx.getBoundingClientRect();lightAt(e.clientX-r.left,e.clientY-r.top);});
-      bx.addEventListener('pointerdown',e=>{const r=bx.getBoundingClientRect();lightAt(e.clientX-r.left,e.clientY-r.top);});
-      bx.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')off();});
-      books.forEach(b=>{ b.addEventListener('focus',()=>{const r=b.getBoundingClientRect(),br=bx.getBoundingClientRect();lightAt(r.left-br.left+r.width/2,r.top-br.top+r.height/2);});
-        b.addEventListener('blur',e=>{if(!bx.contains(e.relatedTarget))off();}); });
-    }
+    books.forEach((b,i)=>{
+      b.addEventListener('pointerenter',()=>show(b)); b.addEventListener('focus',()=>show(b));
+      b.addEventListener('click',()=>open(b));
+      b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();books[(i+d+books.length)%books.length].focus();});
+    });
+    wrap.querySelector('.shelf').addEventListener('pointerleave',()=>show(null));
   }
 }
 </script>
