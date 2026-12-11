@@ -107,12 +107,13 @@ main{position:relative;z-index:1}
 .split{position:absolute;left:max(4vw,16px);right:max(4vw,16px);top:50%;transform:translateY(calc(-50% + var(--ty,24px)));display:grid;justify-items:center;gap:6px;z-index:2;padding-inline:clamp(4px,3vw,40px)}
 .split::before{content:"";position:absolute;inset:-30% 0;background:radial-gradient(50% 50% at 50% 50%,rgb(13 29 22/.72),transparent 75%);z-index:-1}
 .split::before{opacity:var(--so,0)}
-.split .ko{opacity:var(--ko,0);transition:none;font-size:clamp(15px,1.6vw,20px);font-weight:400;letter-spacing:.3em;padding-left:.3em;color:var(--mist)}
-.pair{opacity:var(--wo,0);position:relative;width:100%;display:flex;justify-content:space-between;align-items:center}
-.pair b{font-family:"Inter Tight",sans-serif;font-weight:200;font-size:clamp(30px,6.4vw,92px);line-height:1;letter-spacing:-.02em;color:var(--paper);will-change:transform}
-.arrow{position:absolute;left:50%;top:50%;height:1px;width:var(--gap,40%);background:var(--mist);transform:translate(-50%,-50%) scaleX(var(--p,0));opacity:var(--p,0)}
-.arrow::before,.arrow::after{content:"";position:absolute;top:-4px;width:8px;height:8px;border:solid var(--mist);border-width:1px 0 0 1px}
-.arrow::before{left:0;transform:rotate(-45deg)}.arrow::after{right:0;transform:rotate(135deg)}
+.pair{opacity:var(--wo,0);position:relative;width:100%;display:flex;justify-content:space-between;align-items:flex-start}
+.pair b{font-family:"Noto Sans KR","Inter Tight",sans-serif;font-weight:200;font-size:clamp(30px,6.4vw,92px);line-height:1;letter-spacing:0;color:var(--paper);display:flex;flex-direction:column;align-items:center;will-change:transform}
+.st{position:relative;display:inline-block;line-height:1}
+.st .kr{display:inline-block;opacity:var(--ka,1)}
+.st .hj{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(var(--hs,.93));transform-origin:50% 50%;white-space:nowrap;opacity:var(--ha,0)}
+.srk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pair em{font-family:"Inter Tight",sans-serif;font-style:normal;font-weight:300;font-size:.17em;letter-spacing:.3em;padding-left:.3em;color:rgb(233 236 223/.72);opacity:var(--la,0);margin-top:.58em;white-space:nowrap}
 .intro{max-width:640px;margin:0 auto;padding-top:clamp(24px,6vh,64px) !important;position:relative;z-index:2;text-align:center;padding:0 8px clamp(220px,42svh,420px)}   /* 1→2섹션과 같은 템포의 긴 여백 */
 .intro h2{font-weight:300;font-size:clamp(22px,2.4vw,30px);line-height:1.35;margin:0 0 22px;text-wrap:balance}
 .intro p{margin:0 0 14px;color:rgb(233 236 223/.82)}
@@ -243,11 +244,10 @@ html.veiled .top{opacity:.6}
         <img src="roof.webp" data-smudge="roof" alt="선화로 그린 범종루. 기둥 중간부터 아래는 배경으로 흐려진다. 기둥 중간부터 아래는 배경으로 흐려진다" width="1774" height="590" decoding="async">
       </div>
       <div class="split" id="split">
-        <span class="ko">해독제</span>
         <div class="pair" id="pair">
-          <b id="wl">Detox</b>
-          <span class="arrow" id="arrow" aria-hidden="true"></span>
-          <b id="wr">Decoding</b>
+          <span class="srk">해독</span>
+          <b id="wl"><span class="st"><i class="kr" aria-hidden="true">해</i><i class="hj">解讀</i></span><em>DECODE</em></b>
+          <b id="wr"><span class="st"><i class="kr" aria-hidden="true">독</i><i class="hj">解毒</i></span><em>DETOX</em></b>
         </div>
       </div>
     </div>
@@ -363,14 +363,13 @@ html.veiled .top{opacity:.6}
   }
 
   /* Detox ↔ Decoding: 가운데에서 쪼개져 가장자리로 */
-  const ko=document.querySelector('.split .ko'), proc=document.getElementById('process'), bgfx=document.getElementById('bgfx'), scrolly=document.getElementById('scrolly'), roof=document.getElementById('roof'), pair=document.getElementById('pair');
-  const wl=document.getElementById('wl'), wr=document.getElementById('wr'), arrow=document.getElementById('arrow');
+  const proc=document.getElementById('process'), bgfx=document.getElementById('bgfx'), scrolly=document.getElementById('scrolly'), roof=document.getElementById('roof'), pair=document.getElementById('pair');
+  const wl=document.getElementById('wl'), wr=document.getElementById('wr');
   let dl=0, dr=0;
   const measure=()=>{
     wl.style.transform=wr.style.transform='none';
     const P=pair.getBoundingClientRect(), L=wl.getBoundingClientRect(), R=wr.getBoundingClientRect(), c=P.left+P.width/2;
-    dl=(c-4)-L.right; dr=R.left-(c+4);
-    pair.style.setProperty('--gap',Math.max(0,R.left-L.right-32)+'px');
+    dl=c-L.right; dr=R.left-c;
     update();
   };
   /* 스크롤 연출: 물 → (천천히) 기와 → 해독제 → Detox ↔ Decoding */
@@ -389,24 +388,25 @@ html.veiled .top{opacity:.6}
     roof.style.setProperty('--ro',a.toFixed(3));
     roof.style.setProperty('--ry',((1-a)*18).toFixed(2)+'svh');
     roof.style.setProperty('--rs',(1.06-a*.06).toFixed(4));
-    /* 해독제: 기와 처마 끝(중앙)에서 떨어지듯 시작해 아래로 내려오고, Detox ↔ Decoding이 그 뒤를 따라 내려옴 */
+    /* 해독: 기와 처마 끝(중앙)에서 떨어지듯 내려와 멈춘 뒤, 양쪽으로 갈라지며 해→解讀 / 독→解毒 으로 바뀜 */
     const rr=roof.getBoundingClientRect(), eave=rr.top+rr.height*.63;      // 처마 끝 선 (기와 그림의 63% 지점)
     split.style.setProperty('--ty','0px');
     const s0=split.getBoundingClientRect();
-    const koC=s0.top+ko.offsetTop+ko.offsetHeight/2, paC=s0.top+pair.offsetTop+pair.offsetHeight/2;
-    const gap0=pair.offsetTop-(ko.offsetTop+ko.offsetHeight)+parseFloat(getComputedStyle(wl).fontSize)*.17;   // 해독제 글자 아래 ~ Detox 글자 윗선까지, 눈에 보이는 간격
-    const paT=eave+rr.height*.09+(paC-koC), koT=paT-(paC-koC)-gap0;      // Detox↔Decoding 자리는 그대로, 해독제만 간격의 두 배가 되도록 위로
-    const k=ease(seg(p,.46,.62)), k2=ease(seg(p,.52,.70));
-    const koY=eave+(koT-eave)*k;                                           // 해독제의 현재 위치
-    ko.style.transform=`translateY(${koY-koC}px)`;
-    pair.style.transform=`translateY(${(koY+(paT-koT)*k2)-paC}px)`;       // Detox ↔ Decoding은 해독제 바로 아래에서 흘러나오듯 따라 내려옴
-    split.style.setProperty('--ko',Math.min(1,k*1.6).toFixed(3));
+    const paC=s0.top+pair.offsetTop+pair.offsetHeight/2;
+    const paT=eave+rr.height*.20;                                          // 다 내려왔을 때 글자 중심이 멈추는 자리
+    const k=ease(seg(p,.44,.62));
+    const y=eave+(paT-eave)*k;
+    pair.style.transform=`translateY(${y-paC}px)`;
     split.style.setProperty('--so',k.toFixed(3));
-    const w=seg(p,.68,.9), e=1-Math.pow(1-w,3);  // 다 내려온 뒤 가운데에서 가장자리로
-    split.style.setProperty('--wo',(k2*k2).toFixed(3));
+    split.style.setProperty('--wo',Math.min(1,k*1.5).toFixed(3));
+    const w=seg(p,.60,.80), e=1-Math.pow(1-w,3);                           // 가운데 '해독'에서 양 가장자리로
     wl.style.transform=`translateX(${dl*(1-e)}px)`;
     wr.style.transform=`translateX(${-dr*(1-e)}px)`;
-    pair.style.setProperty('--p',e.toFixed(3));
+    const h=ease(seg(p,.68,.86));                                          // 한글이 지고 한자가 떠오름
+    split.style.setProperty('--ka',(1-h).toFixed(3));
+    split.style.setProperty('--ha',h.toFixed(3));
+    split.style.setProperty('--hs',(.93+h*.07).toFixed(3));
+    split.style.setProperty('--la',ease(seg(p,.84,.97)).toFixed(3));       // DECODE / DETOX
   };
   const ro=new ResizeObserver(measure); ro.observe(pair);
   const top=document.querySelector('.top');
