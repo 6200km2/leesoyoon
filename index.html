@@ -6,7 +6,7 @@
 <title>Lee Soyoon — 해독제</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 차분하고 내향적인 온기 — 명상 세션에 들어서는 전시장의 첫 방
    IDEA: 물방울 한 방울이 떨어져 그림으로 번지고, 그 물이 기와 끝에서 다시 떨어지는 하나의 흐름
@@ -30,8 +30,9 @@ a{color:inherit}
 .top>*{pointer-events:auto}
 .top::before{content:"";position:absolute;inset:0 0 -24px;background:linear-gradient(rgb(13 29 22/.92),rgb(13 29 22/.6) 60%,transparent);opacity:0;transition:opacity .4s;z-index:-1;pointer-events:none}
 .top.solid::before{opacity:1}
-.sig{text-decoration:none;font-weight:400;letter-spacing:.02em;font-size:15px;display:flex;gap:10px;align-items:baseline}
-.sig small{font-weight:200;opacity:.7;font-size:13px}
+.sig{text-decoration:none;display:flex;gap:13px;align-items:center}
+.sig .mark{width:44px;height:44px;border-radius:50%;display:block;flex:0 0 auto}
+.sig small{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:21px;line-height:1;letter-spacing:.17em;padding-left:.17em;color:var(--paper);opacity:.9}
 .menu{display:flex;gap:6px}
 .menu a{text-decoration:none;font-size:15px;font-weight:300;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;gap:7px;border-radius:22px;transition:background .3s}
 .menu a span{font-size:13px;opacity:.6;font-weight:200}
@@ -205,11 +206,14 @@ html.veiled .top{opacity:.6}
 .next b{font-weight:300;color:rgb(233 236 223/.6)}
 
 @media(max-width:620px){
-  .sig small{display:none}
+  .sig .mark{width:34px;height:34px}
+  .sig{gap:9px}
+  .sig small{font-size:16px;letter-spacing:.1em;padding-left:.1em}
   .menu{gap:0}
   .menu a{font-size:12px;padding:11px 7px;letter-spacing:.1em}
   .top{padding:16px max(4vw,14px)}
 }
+@media(max-width:470px){ .menu a{font-size:11px;padding:11px 6px} .sig small{font-size:15px} .sig .mark{width:32px;height:32px} }
 @media(max-width:760px){
   .menu a span{display:none}
   .split{top:50%}
@@ -232,7 +236,7 @@ html.veiled .top{opacity:.6}
 </svg>
 
 <header class="top">
-  <a class="sig" href="#top">이소윤 <small class="en">Lee Soyoon</small></a>
+  <a class="sig" href="#top"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
   <nav class="menu" aria-label="Main">
     <a href="#process" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs">WORKS</a>
     <a href="#antidote">ABOUT</a>
