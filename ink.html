@@ -12,10 +12,19 @@
 <style>
 .page{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:clamp(14px,3vh,34px) max(4vw,18px) 0}
 .ink{columns:3;column-gap:clamp(14px,1.8vw,26px);margin:0;padding:0}
-.ink figure{margin:0 0 clamp(14px,1.8vw,26px);break-inside:avoid;position:relative;background:var(--deep)}
-.ink video{display:block;width:100%;height:auto;background:var(--deep);
-  filter:saturate(.92) brightness(.97);transition:filter .6s ease}
-.ink figure:hover video,.ink figure.live video{filter:saturate(1) brightness(1.05)}
+.ink a{display:block;margin:0 0 clamp(14px,1.8vw,26px);break-inside:avoid;position:relative;
+  overflow:hidden;background:var(--deep);text-decoration:none;color:inherit}
+.ink video,.ink img{display:block;width:100%;height:auto;background:var(--deep);
+  filter:saturate(.92) brightness(.96);transition:filter .6s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.ink a:hover video,.ink a:hover img,.ink a:focus-visible video,.ink a.live video{
+  filter:saturate(1) brightness(1.06);transform:scale(1.035)}
+.chip{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:.55em;
+  padding:5px 11px;border-radius:999px;background:rgb(13 29 22/.52);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  font-size:11.5px;line-height:1.5;letter-spacing:.02em;color:var(--paper);white-space:nowrap;
+  opacity:0;transform:translateY(-5px);transition:opacity .4s ease,transform .4s ease;pointer-events:none}
+.chip .y{font-family:"Inter Tight",sans-serif;font-weight:300;opacity:.62}
+.ink a:hover .chip,.ink a:focus-visible .chip,.ink a.live .chip{opacity:1;transform:none}
 @media(max-width:980px){.ink{columns:2}}
 @media(max-width:560px){.ink{columns:1}}
 </style>
@@ -63,30 +72,30 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const grid = document.getElementById('grid');
 
-  grid.innerHTML = INK.map(k => `<figure>
-    <video src="${k.src}" poster="${k.poster}" width="${k.w}" height="${k.h}"
-           muted loop playsinline preload="none" aria-label="${esc(k[L] || k.ko)}"></video>
-  </figure>`).join('');
+  grid.innerHTML = INK.map(k => {
+    const d = k[L] || k.ko, c = k.cover;
+    const vis = c.type === 'video'
+      ? `<video src="${c.src}" poster="${c.poster}" width="${c.w}" height="${c.h}" muted loop playsinline preload="none"></video>`
+      : `<img src="${c.src}" alt="" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`;
+    return `<a href="ink-work.html?i=${encodeURIComponent(k.id)}" aria-label="${esc(d.title)}">
+      ${vis}<span class="chip">${esc(d.title)}<span class="y">${esc(k.year)}</span></span></a>`;
+  }).join('');
 
-  const hoverable = matchMedia('(hover:hover)').matches;
+  const play  = a => { const v = a.querySelector('video'); if (v) v.play().catch(()=>{}); };
+  const stop  = a => { const v = a.querySelector('video'); if (v) { v.pause(); v.currentTime = 0; } };
 
-  if (hoverable) {
-    grid.addEventListener('pointerenter', e => {
-      const f = e.target.closest('figure'); if (!f) return;
-      f.querySelector('video').play().catch(()=>{});
-    }, true);
-    grid.addEventListener('pointerleave', e => {
-      const f = e.target.closest('figure'); if (!f) return;
-      const v = f.querySelector('video'); v.pause(); v.currentTime = 0;
-    }, true);
+  if (matchMedia('(hover:hover)').matches) {
+    grid.addEventListener('pointerenter', e => { const a = e.target.closest('a'); if (a) play(a); }, true);
+    grid.addEventListener('pointerleave', e => { const a = e.target.closest('a'); if (a) stop(a); }, true);
+    grid.addEventListener('focusin',  e => { const a = e.target.closest('a'); if (a) play(a); });
+    grid.addEventListener('focusout', e => { const a = e.target.closest('a'); if (a) stop(a); });
   } else {
     // 커서가 없는 기기에서는 화면에 들어온 것이 재생됩니다.
     const io = new IntersectionObserver(es => es.forEach(en => {
-      const v = en.target.querySelector('video');
       en.target.classList.toggle('live', en.isIntersecting);
-      if (en.isIntersecting) v.play().catch(()=>{}); else { v.pause(); v.currentTime = 0; }
+      en.isIntersecting ? play(en.target) : stop(en.target);
     }), { threshold: .55 });
-    grid.querySelectorAll('figure').forEach(f => io.observe(f));
+    grid.querySelectorAll('a').forEach(a => io.observe(a));
   }
 })();
 </script>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ink — 이소윤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.page{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:clamp(14px,3vh,34px) max(4vw,18px) 0}
+.plate{display:flex;justify-content:center;padding:clamp(20px,5vh,54px) 0 0}
+.plate video,.plate img{display:block;max-width:min(430px,86vw);max-height:66vh;width:auto;height:auto;background:var(--deep)}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);align-items:start;padding:clamp(44px,7vh,88px) 0 0}
+.head h1{font-weight:200;font-size:clamp(26px,3.4vw,44px);line-height:1.3;letter-spacing:.02em;margin:0;color:var(--paper)}
+.spec{margin:0;font-size:13.5px;line-height:1.72;color:rgb(233 236 223/.62)}
+.spec span{display:block;margin-bottom:1.55em}
+.spec span:last-child{margin-bottom:0}
+.spec .y{font-family:"Inter Tight",sans-serif;font-weight:300}
+.body{max-width:640px;margin:clamp(44px,7vh,84px) 0 0;font-size:15.5px;line-height:1.95;color:rgb(233 236 223/.82)}
+.body p{margin:0 0 1.35em}
+.body p:last-child{margin-bottom:0}
+.more{margin:clamp(60px,10vh,120px) 0 0;display:flex;flex-direction:column;align-items:center;
+  gap:clamp(40px,7vh,88px)}
+.more video,.more img{display:block;max-width:min(460px,86vw);width:auto;height:auto;background:var(--deep)}
+.back{display:inline-flex;align-items:center;gap:.6em;margin:clamp(56px,9vh,110px) 0 0;text-decoration:none;
+  font-family:"Cormorant Garamond",serif;font-size:14px;letter-spacing:.18em;color:rgb(233 236 223/.62);transition:color .3s}
+.back:hover,.back:focus-visible{color:var(--paper)}
+@media(max-width:700px){.head{grid-template-columns:1fr;gap:clamp(20px,4vh,34px)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="sig" href="index.html"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="Main">
+    <a href="ink.html" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs" aria-current="page">WORKS</a>
+    <a href="index.html#antidote">ABOUT</a>
+    <a href="index.html#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
+  </nav>
+</header>
+
+<div class="orbs" id="orbs" hidden>
+  <nav class="orbwrap" aria-label="Works">
+    <a class="orb" href="exhibitions.html" style="--arc:-26px;--d:150ms"><span>EXHIBITIONS</span></a>
+    <a class="orb" href="paintings.html" style="--arc:-10px;--d:80ms"><span>PAINTINGS</span></a>
+    <a class="orb" href="videos.html" style="--arc:0px;--d:0ms"><span>VIDEOS</span></a>
+    <a class="orb" href="ink.html" style="--arc:-10px;--d:80ms"><span>INK</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-26px;--d:150ms"><span>DRAWINGS</span></a>
+  </nav>
+</div>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<main class="page" id="main"></main>
+
+<footer class="foot">© 2026 Lee Soyoon</footer>
+
+<script src="ink.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const id = new URLSearchParams(location.search).get('i');
+  const k  = INK.find(x => x.id === id) || INK[0];
+  const d  = k[L] || k.ko;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const vis = (m, alt) => m.type === 'video'
+    ? `<video src="${m.src}" poster="${m.poster || ''}" width="${m.w}" height="${m.h}"
+              muted loop autoplay playsinline preload="metadata" aria-label="${esc(alt)}"></video>`
+    : `<img src="${m.src}" alt="${esc(alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`;
+
+  const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  const specs = (d.specs || []).map(([, v]) => `<span>${esc(v)}</span>`).join('');
+  const more  = (k.media || []).map(m => vis(m, d.title)).join('');
+
+  document.title = d.title + ' — 이소윤';
+  document.getElementById('main').innerHTML = `
+    <div class="plate">${vis(k.cover, d.title)}</div>
+    <div class="head">
+      <h1>${esc(d.title)}</h1>
+      <p class="spec">${specs}<span class="y">${esc(k.year)}</span></p>
+    </div>
+    <div class="body">${paras}</div>
+    ${more ? `<div class="more">${more}</div>` : ''}
+    <a class="back" href="ink.html">← ${L === 'ko' ? '타투 목록' : 'All ink work'}</a>`;
+})();
+</script>
+</body>
+</html>
