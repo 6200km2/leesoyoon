@@ -1,0 +1,351 @@
+{
+ "kind": "exhibitions",
+ "rev": 1,
+ "updated": "2026-12-11T13:35:02.455Z",
+ "items": [
+  {
+   "id": "e1",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 0,
+   "year": "2025",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m1",
+     "type": "image",
+     "src": "ex1.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m2",
+     "type": "image",
+     "src": "ex2.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m3",
+     "type": "image",
+     "src": "ex3.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m4",
+     "type": "image",
+     "src": "ex4.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m5",
+     "type": "image",
+     "src": "ex5.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m6",
+     "type": "image",
+     "src": "ex6.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "서울",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다.\n\n두 번째 문단입니다. 줄을 비우면 문단이 나뉩니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Seoul",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text.\n\nA second paragraph. An empty line starts a new one."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "e2",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 1,
+   "year": "2024",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m7",
+     "type": "image",
+     "src": "ex2.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m8",
+     "type": "image",
+     "src": "ex5.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "m9",
+     "type": "image",
+     "src": "ex3.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "ma",
+     "type": "image",
+     "src": "ex1.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "서울",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Seoul",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "e3",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 2,
+   "year": "2023",
+   "cover": 0,
+   "media": [
+    {
+     "id": "mb",
+     "type": "image",
+     "src": "ex3.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mc",
+     "type": "image",
+     "src": "ex6.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "md",
+     "type": "image",
+     "src": "ex4.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "me",
+     "type": "image",
+     "src": "ex2.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mf",
+     "type": "image",
+     "src": "ex1.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "부산",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Busan",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "e4",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 3,
+   "year": "2022",
+   "cover": 0,
+   "media": [
+    {
+     "id": "mg",
+     "type": "image",
+     "src": "ex4.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mh",
+     "type": "image",
+     "src": "ex1.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mi",
+     "type": "image",
+     "src": "ex5.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "서울",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Seoul",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "e5",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 4,
+   "year": "2021",
+   "cover": 0,
+   "media": [
+    {
+     "id": "mj",
+     "type": "image",
+     "src": "ex5.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mk",
+     "type": "image",
+     "src": "ex2.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "ml",
+     "type": "image",
+     "src": "ex6.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mm",
+     "type": "image",
+     "src": "ex3.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "예테보리",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Gothenburg",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "e6",
+   "kind": "exhibitions",
+   "published": true,
+   "deleted": false,
+   "order": 5,
+   "year": "2020",
+   "cover": 0,
+   "media": [
+    {
+     "id": "mn",
+     "type": "image",
+     "src": "ex6.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mo",
+     "type": "image",
+     "src": "ex4.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    },
+    {
+     "id": "mp",
+     "type": "image",
+     "src": "ex1.webp",
+     "w": 1200,
+     "h": 800,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "전시 제목 자리",
+    "venue": "전시 공간 이름",
+    "city": "서울",
+    "text": "전시 서문이 들어갈 자리입니다. 작가의 원고로 교체합니다."
+   },
+   "en": {
+    "title": "Exhibition Title",
+    "venue": "Venue Name",
+    "city": "Seoul",
+    "text": "This is where the exhibition statement goes. Replace it with the artist’s text."
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>관리자 로그인 — 이소윤</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="loginpage">
+  <main class="loginbox">
+    <img class="logo" src="../logo.webp" alt="" width="52" height="52">
+    <h1>이소윤 작품 관리</h1>
+    <p class="sub">등록된 두 사람만 들어올 수 있습니다.</p>
+
+    <p class="msg" id="msg" hidden></p>
+
+    <a class="btn primary" id="go" href="/api/auth/login?next=/admin/">GitHub 계정으로 로그인</a>
+
+    <p class="help">처음이신가요? 받으신 초대 메일로 GitHub 계정을 만든 뒤 이 버튼을 누르시면 됩니다.
+      비밀번호는 GitHub에서 관리하므로 이 사이트에는 저장되지 않습니다.</p>
+  </main>
+
+<script>
+(function(){
+  const reasons = {
+    denied: '이 GitHub 계정은 관리자로 등록되어 있지 않습니다. 계정 이름을 제작자에게 알려 주세요.',
+    state:  '로그인 시간이 지났습니다. 다시 눌러 주세요.',
+    token:  'GitHub와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    user:   'GitHub 계정 정보를 읽지 못했습니다. 다시 시도해 주세요.',
+    missing:'로그인 요청이 중간에 끊겼습니다. 다시 눌러 주세요.',
+    expired:'로그인 시간이 지나 자동으로 로그아웃되었습니다. 다시 로그인해 주세요.'
+  };
+  const e = new URLSearchParams(location.search).get('e');
+  if (e && reasons[e]) { const m = document.getElementById('msg'); m.textContent = reasons[e]; m.hidden = false; }
+  const next = new URLSearchParams(location.search).get('next');
+  if (next && next.startsWith('/admin/')) document.getElementById('go').href = '/api/auth/login?next=' + encodeURIComponent(next);
+})();
+</script>
+</body>
+</html>

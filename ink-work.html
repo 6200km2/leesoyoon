@@ -62,35 +62,31 @@
 
 <footer class="foot">© 2026 Lee Soyoon</footer>
 
-<script src="ink.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const id = new URLSearchParams(location.search).get('i');
-  const k  = INK.find(x => x.id === id) || INK[0];
-  const d  = k[L] || k.ko;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-  const vis = (m, alt) => m.type === 'video'
-    ? `<video src="${m.src}" poster="${m.poster || ''}" width="${m.w}" height="${m.h}"
-              muted loop autoplay playsinline preload="metadata" aria-label="${esc(alt)}"></video>`
-    : `<img src="${m.src}" alt="${esc(alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`;
-
-  const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
-  const specs = (d.specs || []).map(([, v]) => `<span>${esc(v)}</span>`).join('');
-  const more  = (k.media || []).map(m => vis(m, d.title)).join('');
-
-  document.title = d.title + ' — 이소윤';
-  document.getElementById('main').innerHTML = `
-    <div class="plate">${vis(k.cover, d.title)}</div>
-    <div class="head">
-      <h1>${esc(d.title)}</h1>
-      <p class="spec">${specs}<span class="y">${esc(k.year)}</span></p>
-    </div>
-    <div class="body">${paras}</div>
-    ${more ? `<div class="more">${more}</div>` : ''}
-    <a class="back" href="ink.html">← ${L === 'ko' ? '타투 목록' : 'All ink work'}</a>`;
+(async function(){
+  const main = document.getElementById('main');
+  try{
+    const { items } = await LS.load('ink');
+    const id = new URLSearchParams(location.search).get('i');
+    const k = items.find(x => x.id === id) || items[0];
+    if(!k) return LS.empty(main, '작업을 찾을 수 없습니다.', 'Work not found.');
+    const L = LS.lang(), d = LS.txt(k), esc = LS.esc;
+    const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+    const spec = [d.medium, d.size].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('');
+    const more = LS.rest(k).map(m => LS.tag(m, { alt: d.title, play: m.type === 'video' })).join('');
+    document.title = d.title + ' — 이소윤';
+    main.innerHTML = `
+      <div class="plate">${LS.tag(LS.cover(k), { alt: d.title, play: true, lazy: false })}</div>
+      <div class="head">
+        <h1>${esc(d.title)}</h1>
+        <p class="spec">${spec}<span class="y">${esc(k.year)}</span></p>
+      </div>
+      <div class="body">${paras}</div>
+      ${more ? `<div class="more">${more}</div>` : ''}
+      <a class="back" href="ink.html">← ${L === 'ko' ? '타투 목록' : 'All ink work'}</a>`;
+  }catch(err){ console.error(err); LS.failed(main); }
 })();
 </script>
 </body>

@@ -60,26 +60,29 @@
 
 <footer class="foot">© 2026 Lee Soyoon</footer>
 
-<script src="exhibitions.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const id = new URLSearchParams(location.search).get('e');
-  const ex = EXHIBITIONS.find(x => x.id === id) || EXHIBITIONS[0];
-  const d = ex[L] || ex.ko;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
-  const gal = ex.images.map(src => `<img src="${src}" alt="" loading="lazy" decoding="async" width="1200" height="800">`).join('');
-  document.title = d.title + ' — 이소윤';
-  document.getElementById('main').innerHTML = `
-    <div class="hero"><img src="${ex.cover}" alt="${esc(d.title)}" width="1200" height="800" decoding="async"></div>
-    <div class="head"><h1>${esc(d.title)}${L === 'ko' ? '<span class="suf">展</span>' : ''}</h1>
-      <p class="meta"><span class="y">${esc(ex.year)}</span>${esc(d.venue)}, ${esc(d.city)}</p>
-    </div>
-    <div class="body">${paras}</div>
-    <div class="gal">${gal}</div>
-    <a class="back" href="exhibitions.html">← ${L === 'ko' ? '전시 목록' : 'All exhibitions'}</a>`;
+(async function(){
+  const main = document.getElementById('main');
+  try{
+    const { items } = await LS.load('exhibitions');
+    const id = new URLSearchParams(location.search).get('e');
+    const ex = items.find(x => x.id === id) || items[0];
+    if(!ex) return LS.empty(main, '전시를 찾을 수 없습니다.', 'Exhibition not found.');
+    const L = LS.lang(), d = LS.txt(ex), esc = LS.esc;
+    const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+    const gal = (ex.media || []).map(m => LS.tag(m, { alt: '' })).join('');
+    document.title = d.title + ' — 이소윤';
+    main.innerHTML = `
+      <div class="hero">${LS.tag(LS.cover(ex), { alt: d.title, lazy: false })}</div>
+      <div class="head"><h1>${esc(d.title)}${L === 'ko' ? '<span class="suf">展</span>' : ''}</h1>
+        <p class="meta"><span class="y">${esc(ex.year)}</span>${esc(d.venue)}, ${esc(d.city)}</p>
+      </div>
+      <div class="body">${paras}</div>
+      <div class="gal">${gal}</div>
+      <a class="back" href="exhibitions.html">← ${L === 'ko' ? '전시 목록' : 'All exhibitions'}</a>`;
+  }catch(err){ console.error(err); LS.failed(main); }
 })();
 </script>
 </body>

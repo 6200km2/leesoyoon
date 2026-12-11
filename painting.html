@@ -64,33 +64,31 @@
 
 <footer class="foot">© 2026 Lee Soyoon</footer>
 
-<script src="paintings.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const id = new URLSearchParams(location.search).get('p');
-  const pt = PAINTINGS.find(x => x.id === id) || PAINTINGS[0];
-  const d = pt[L] || pt.ko;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
-  const more = (pt.works || []).map(w => {
-    const q = w[L] || w.ko || {};
-    return `<figure>
-      <img src="${w.src}" alt="${esc(q.title)}" loading="lazy" decoding="async" width="${w.w}" height="${w.h}">
-      <figcaption><b>${esc(q.title)}</b>${esc(q.medium)}<br>${esc(q.size)}<br>${esc(w.year)}</figcaption>
-    </figure>`;
-  }).join('');
-  document.title = d.title + ' — 이소윤';
-  document.getElementById('main').innerHTML = `
-    <div class="plate"><img src="${pt.image}" alt="${esc(d.title)}" width="${pt.w}" height="${pt.h}" decoding="async"></div>
-    <div class="head">
-      <h1>${esc(d.title)}</h1>
-      <p class="spec"><span>${esc(d.medium)}</span><span>${esc(d.size)}</span><span class="y">${esc(pt.year)}</span></p>
-    </div>
-    <div class="body">${paras}</div>
-    ${more ? `<div class="more">${more}</div>` : ''}
-    <a class="back" href="paintings.html">← ${L === 'ko' ? '회화 목록' : 'All paintings'}</a>`;
+(async function(){
+  const main = document.getElementById('main');
+  try{
+    const { items } = await LS.load('paintings');
+    const id = new URLSearchParams(location.search).get('p');
+    const pt = items.find(x => x.id === id) || items[0];
+    if(!pt) return LS.empty(main, '작품을 찾을 수 없습니다.', 'Work not found.');
+    const L = LS.lang(), d = LS.txt(pt), esc = LS.esc;
+    const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+    const spec = [d.medium, d.size].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('');
+    const more = LS.rest(pt).map(m => `<figure>${LS.tag(m, { alt: d.title })}</figure>`).join('');
+    document.title = d.title + ' — 이소윤';
+    main.innerHTML = `
+      <div class="plate">${LS.tag(LS.cover(pt), { alt: d.title, lazy: false })}</div>
+      <div class="head">
+        <h1>${esc(d.title)}</h1>
+        <p class="spec">${spec}<span class="y">${esc(pt.year)}</span></p>
+      </div>
+      <div class="body">${paras}</div>
+      ${more ? `<div class="more">${more}</div>` : ''}
+      <a class="back" href="paintings.html">← ${L === 'ko' ? '회화 목록' : 'All paintings'}</a>`;
+  }catch(err){ console.error(err); LS.failed(main); }
 })();
 </script>
 </body>

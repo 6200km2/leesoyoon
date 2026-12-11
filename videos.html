@@ -82,54 +82,60 @@ body{min-height:100svh;display:flex;flex-direction:column}
 
 <div class="vbar" id="vbar"></div>
 
-<script src="videos.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+(async function(){
   const layer = document.getElementById('vlayer');
   const list  = document.getElementById('vlist');
   const bar   = document.getElementById('vbar');
+  try{
+    const data = await LS.load('videos');
+    const items = data.items, L = LS.lang(), esc = LS.esc;
+    if(!items.length) return LS.empty(list, '등록된 영상이 없습니다.', 'No videos yet.');
 
-  layer.innerHTML = VIDEOS.map(v =>
-    `<video data-id="${v.id}" src="${v.src}" poster="${v.poster}" muted loop playsinline preload="none"></video>`).join('');
+    layer.innerHTML = items.map(v => {
+      const m = LS.cover(v) || {};
+      return `<video data-id="${v.id}" src="${esc(m.src)}" poster="${esc(m.poster || '')}" muted loop playsinline preload="none"></video>`;
+    }).join('');
 
-  list.innerHTML = VIDEOS.map(v => {
-    const d = v[L] || v.ko;
-    return `<li data-cats="${(v.cats||[]).join(' ')}"><a href="video.html?v=${encodeURIComponent(v.id)}" data-id="${v.id}">
-      <img class="th" src="${v.poster}" alt="" loading="lazy" decoding="async" width="72" height="41">
-      <span>${esc(d.title)}</span><span class="yr">${esc(v.year)}</span></a></li>`;
-  }).join('');
+    list.innerHTML = items.map(v => {
+      const d = LS.txt(v), m = LS.cover(v) || {};
+      return `<li data-cats="${esc((v.cats || []).join(' '))}"><a href="video.html?v=${encodeURIComponent(v.id)}" data-id="${v.id}">
+        <img class="th" src="${esc(m.poster || m.src)}" alt="" loading="lazy" decoding="async" width="72" height="41">
+        <span>${esc(d.title)}</span><span class="yr">${esc(v.year)}</span></a></li>`;
+    }).join('');
 
-  bar.innerHTML = CATEGORIES.map((c,i) =>
-    `<button type="button" data-cat="${c.id}" aria-pressed="${i===0}">${esc(c[L]||c.ko)}</button>`).join('');
+    const cats = data.categories || [{ id: 'all', ko: '전체', en: 'All' }];
+    bar.innerHTML = cats.map((c, i) =>
+      `<button type="button" data-cat="${esc(c.id)}" aria-pressed="${i === 0}">${esc(c[L] || c.ko)}</button>`).join('');
 
-  let cur = null;
-  function show(id){
-    if (cur === id) return;
-    layer.querySelectorAll('video').forEach(el => {
-      if (el.dataset.id === id){ el.classList.add('on'); el.play().catch(()=>{}); }
-      else { el.classList.remove('on'); el.pause(); }
+    let cur = null;
+    function show(id){
+      if (cur === id) return;
+      layer.querySelectorAll('video').forEach(el => {
+        if (el.dataset.id === id){ el.classList.add('on'); el.play().catch(()=>{}); }
+        else { el.classList.remove('on'); el.pause(); }
+      });
+      cur = id;
+      layer.classList.toggle('live', !!id);
+    }
+    list.addEventListener('pointerover', e => {
+      const a = e.target.closest('a[data-id]'); if (!a) return;
+      list.classList.add('hot'); show(a.dataset.id);
     });
-    cur = id;
-    layer.classList.toggle('live', !!id);
-  }
-  list.addEventListener('pointerover', e => {
-    const a = e.target.closest('a[data-id]'); if (!a) return;
-    list.classList.add('hot'); show(a.dataset.id);
-  });
-  list.addEventListener('pointerleave', () => { list.classList.remove('hot'); show(null); });
+    list.addEventListener('pointerleave', () => { list.classList.remove('hot'); show(null); });
 
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('button[data-cat]'); if (!b) return;
-    const cat = b.dataset.cat;
-    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    list.querySelectorAll('li').forEach(li => {
-      li.classList.toggle('off', cat !== 'all' && !li.dataset.cats.split(' ').includes(cat));
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return;
+      const cat = b.dataset.cat;
+      bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      list.querySelectorAll('li').forEach(li => {
+        li.classList.toggle('off', cat !== 'all' && !li.dataset.cats.split(' ').includes(cat));
+      });
+      show(null);
     });
-    show(null);
-  });
+  }catch(err){ console.error(err); LS.failed(list); }
 })();
 </script>
 </body>

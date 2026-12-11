@@ -65,28 +65,31 @@ body{min-height:100svh;overflow:hidden}
   </div>
 </div>
 
-<script src="videos.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const id = new URLSearchParams(location.search).get('v');
-  const it = VIDEOS.find(x => x.id === id) || VIDEOS[0];
-  const d  = it[L] || it.ko;
-  const v  = document.getElementById('v');
+(async function(){
+  const v = document.getElementById('v');
+  try{
+    const { items } = await LS.load('videos');
+    const id = new URLSearchParams(location.search).get('v');
+    const it = items.find(x => x.id === id) || items[0];
+    if(!it) { document.getElementById('info').innerHTML = '<h2>영상을 찾을 수 없습니다.</h2>'; return; }
+    const L = LS.lang(), d = LS.txt(it), esc = LS.esc, m = LS.cover(it) || {};
 
-  document.title = d.title + ' — 이소윤';
-  v.src = it.src; v.poster = it.poster;
+    document.title = d.title + ' — 이소윤';
+    v.src = m.src; v.poster = m.poster || '';
 
-  const cr = (d.credits || []).map(([k, n]) => `<dt>${esc(k)}</dt><dd>${esc(n)}</dd>`).join('');
-  document.getElementById('info').innerHTML =
-    `<h2>${L === 'ko' ? '작품 정보' : 'Project info'}</h2>
-     <dl><dt>${L === 'ko' ? '제목' : 'Title'}</dt><dd>${esc(d.title)}</dd>
-         <dt>${L === 'ko' ? '형식' : 'Format'}</dt><dd>${esc(d.format)}</dd>
-         <dt>${L === 'ko' ? '연도' : 'Year'}</dt><dd>${esc(it.year)}</dd></dl>
-     ${d.about ? `<p>${esc(d.about)}</p>` : ''}
-     ${cr ? `<h2>${L === 'ko' ? '크레딧' : 'Credits'}</h2><dl>${cr}</dl>` : ''}`;
+    const cr = (d.credits || []).map(([k, n]) => `<dt>${esc(k)}</dt><dd>${esc(n)}</dd>`).join('');
+    document.getElementById('info').innerHTML =
+      `<h2>${L === 'ko' ? '작품 정보' : 'Project info'}</h2>
+       <dl><dt>${L === 'ko' ? '제목' : 'Title'}</dt><dd>${esc(d.title)}</dd>
+           <dt>${L === 'ko' ? '형식' : 'Format'}</dt><dd>${esc(d.medium)}</dd>
+           <dt>${L === 'ko' ? '연도' : 'Year'}</dt><dd>${esc(it.year)}</dd></dl>
+       ${d.text ? `<p>${esc(d.text)}</p>` : ''}
+       ${cr ? `<h2>${L === 'ko' ? '크레딧' : 'Credits'}</h2><dl>${cr}</dl>` : ''}`;
+    v.play().catch(()=>{});
+  }catch(err){ console.error(err); }
 
   const bInfo = document.getElementById('bInfo'), info = document.getElementById('info');
   bInfo.onclick = () => { const on = info.classList.toggle('on'); bInfo.textContent = on ? 'Hide' : 'Info'; };
@@ -111,9 +114,8 @@ body{min-height:100svh;overflow:hidden}
     if (v.duration) fill.style.width = (v.currentTime / v.duration * 100) + '%';
     time.textContent = mmss(v.currentTime);
   };
-  const seek = e => { const r = track.getBoundingClientRect();
+  track.onclick = e => { const r = track.getBoundingClientRect();
     if (v.duration) v.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duration; };
-  track.onclick = seek;
 
   addEventListener('keydown', e => {
     if (e.key === ' ') { e.preventDefault(); toggle(); }

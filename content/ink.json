@@ -1,0 +1,362 @@
+{
+ "kind": "ink",
+ "rev": 1,
+ "updated": "2026-12-11T13:35:02.455Z",
+ "items": [
+  {
+   "id": "k1",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 0,
+   "year": "2025",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m11",
+     "type": "video",
+     "src": "ink1.mp4",
+     "poster": "ink1.webp",
+     "w": 720,
+     "h": 900,
+     "role": "design"
+    },
+    {
+     "id": "m12",
+     "type": "image",
+     "src": "ink4.webp",
+     "w": 720,
+     "h": 820,
+     "role": "applied"
+    },
+    {
+     "id": "m13",
+     "type": "video",
+     "src": "ink5.mp4",
+     "poster": "ink5.webp",
+     "w": 720,
+     "h": 980,
+     "role": "applied"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.\n\n두 번째 문단입니다. 줄을 비우면 문단이 나뉩니다.",
+    "medium": "블랙워크",
+    "size": "약 12 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.\n\nA second paragraph. An empty line starts a new one.",
+    "medium": "Blackwork",
+    "size": "approx. 12 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k2",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 1,
+   "year": "2025",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m14",
+     "type": "video",
+     "src": "ink2.mp4",
+     "poster": "ink2.webp",
+     "w": 720,
+     "h": 720,
+     "role": "design"
+    },
+    {
+     "id": "m15",
+     "type": "image",
+     "src": "ink6.webp",
+     "w": 720,
+     "h": 680,
+     "role": "applied"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "파인라인",
+    "size": "약 7 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Fine line",
+    "size": "approx. 7 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k3",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 2,
+   "year": "2024",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m16",
+     "type": "video",
+     "src": "ink3.mp4",
+     "poster": "ink3.webp",
+     "w": 720,
+     "h": 1100,
+     "role": "design"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "블랙워크",
+    "size": "약 20 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Blackwork",
+    "size": "approx. 20 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k4",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 3,
+   "year": "2024",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m17",
+     "type": "video",
+     "src": "ink4.mp4",
+     "poster": "ink4.webp",
+     "w": 720,
+     "h": 820,
+     "role": "design"
+    },
+    {
+     "id": "m18",
+     "type": "video",
+     "src": "ink9.mp4",
+     "poster": "ink9.webp",
+     "w": 720,
+     "h": 880,
+     "role": "applied"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "수묵",
+    "size": "약 15 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Ink wash",
+    "size": "approx. 15 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k5",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 4,
+   "year": "2024",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m19",
+     "type": "video",
+     "src": "ink5.mp4",
+     "poster": "ink5.webp",
+     "w": 720,
+     "h": 980,
+     "role": "design"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "파인라인",
+    "size": "약 9 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Fine line",
+    "size": "approx. 9 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k6",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 5,
+   "year": "2023",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m1a",
+     "type": "video",
+     "src": "ink6.mp4",
+     "poster": "ink6.webp",
+     "w": 720,
+     "h": 680,
+     "role": "design"
+    },
+    {
+     "id": "m1b",
+     "type": "image",
+     "src": "ink2.webp",
+     "w": 720,
+     "h": 720,
+     "role": "applied"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "블랙워크",
+    "size": "약 11 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Blackwork",
+    "size": "approx. 11 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k7",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 6,
+   "year": "2023",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m1c",
+     "type": "video",
+     "src": "ink7.mp4",
+     "poster": "ink7.webp",
+     "w": 720,
+     "h": 1040,
+     "role": "design"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "수묵",
+    "size": "약 18 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Ink wash",
+    "size": "approx. 18 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k8",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 7,
+   "year": "2022",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m1d",
+     "type": "video",
+     "src": "ink8.mp4",
+     "poster": "ink8.webp",
+     "w": 720,
+     "h": 760,
+     "role": "design"
+    },
+    {
+     "id": "m1e",
+     "type": "image",
+     "src": "ink3.webp",
+     "w": 720,
+     "h": 1100,
+     "role": "applied"
+    },
+    {
+     "id": "m1f",
+     "type": "image",
+     "src": "ink7.webp",
+     "w": 720,
+     "h": 1040,
+     "role": "applied"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "파인라인",
+    "size": "약 6 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Fine line",
+    "size": "approx. 6 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "k9",
+   "kind": "ink",
+   "published": true,
+   "deleted": false,
+   "order": 8,
+   "year": "2022",
+   "cover": 0,
+   "media": [
+    {
+     "id": "m1g",
+     "type": "video",
+     "src": "ink9.mp4",
+     "poster": "ink9.webp",
+     "w": 720,
+     "h": 880,
+     "role": "design"
+    }
+   ],
+   "ko": {
+    "title": "타투 제목 자리",
+    "text": "작업 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "medium": "블랙워크",
+    "size": "약 14 cm"
+   },
+   "en": {
+    "title": "Tattoo Title",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "medium": "Blackwork",
+    "size": "approx. 14 cm"
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  }
+ ]
+}

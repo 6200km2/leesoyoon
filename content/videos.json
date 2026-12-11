@@ -1,0 +1,249 @@
+{
+ "kind": "videos",
+ "rev": 1,
+ "updated": "2026-12-11T13:35:02.455Z",
+ "items": [
+  {
+   "id": "v1",
+   "kind": "videos",
+   "published": true,
+   "deleted": false,
+   "order": 0,
+   "year": "2025",
+   "cover": 0,
+   "cats": [
+    "single"
+   ],
+   "media": [
+    {
+     "id": "mw",
+     "type": "video",
+     "src": "vd1.mp4",
+     "poster": "vd1.webp",
+     "w": 1280,
+     "h": 720,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "영상 제목 자리",
+    "medium": "단채널 영상, 컬러, 사운드, 8′ 12″",
+    "size": "",
+    "text": "영상 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "credits": [
+     [
+      "촬영",
+      "이름 자리"
+     ],
+     [
+      "사운드",
+      "이름 자리"
+     ]
+    ]
+   },
+   "en": {
+    "title": "Video Title",
+    "medium": "Single-channel video, colour, sound, 8′12″",
+    "size": "",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "credits": [
+     [
+      "Cinematography",
+      "Name"
+     ],
+     [
+      "Sound",
+      "Name"
+     ]
+    ]
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "v2",
+   "kind": "videos",
+   "published": true,
+   "deleted": false,
+   "order": 1,
+   "year": "2024",
+   "cover": 0,
+   "cats": [
+    "install"
+   ],
+   "media": [
+    {
+     "id": "mx",
+     "type": "video",
+     "src": "vd2.mp4",
+     "poster": "vd2.webp",
+     "w": 1280,
+     "h": 720,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "영상 제목 자리",
+    "medium": "2채널 영상 설치, 컬러, 무음, 가변 크기",
+    "size": "",
+    "text": "영상 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "credits": []
+   },
+   "en": {
+    "title": "Video Title",
+    "medium": "Two-channel video installation, colour, silent, dimensions variable",
+    "size": "",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "credits": []
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "v3",
+   "kind": "videos",
+   "published": true,
+   "deleted": false,
+   "order": 2,
+   "year": "2023",
+   "cover": 0,
+   "cats": [
+    "perf",
+    "single"
+   ],
+   "media": [
+    {
+     "id": "my",
+     "type": "video",
+     "src": "vd3.mp4",
+     "poster": "vd3.webp",
+     "w": 1280,
+     "h": 720,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "영상 제목 자리",
+    "medium": "퍼포먼스 기록 영상, 컬러, 사운드, 14′ 05″",
+    "size": "",
+    "text": "영상 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "credits": [
+     [
+      "퍼포먼스",
+      "이름 자리"
+     ]
+    ]
+   },
+   "en": {
+    "title": "Video Title",
+    "medium": "Performance documentation, colour, sound, 14′05″",
+    "size": "",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "credits": [
+     [
+      "Performance",
+      "Name"
+     ]
+    ]
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "v4",
+   "kind": "videos",
+   "published": true,
+   "deleted": false,
+   "order": 3,
+   "year": "2022",
+   "cover": 0,
+   "cats": [
+    "single"
+   ],
+   "media": [
+    {
+     "id": "mz",
+     "type": "video",
+     "src": "vd4.mp4",
+     "poster": "vd4.webp",
+     "w": 1280,
+     "h": 720,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "영상 제목 자리",
+    "medium": "단채널 영상, 흑백, 사운드, 5′ 40″",
+    "size": "",
+    "text": "영상 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "credits": []
+   },
+   "en": {
+    "title": "Video Title",
+    "medium": "Single-channel video, b&w, sound, 5′40″",
+    "size": "",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "credits": []
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  },
+  {
+   "id": "v5",
+   "kind": "videos",
+   "published": true,
+   "deleted": false,
+   "order": 4,
+   "year": "2021",
+   "cover": 0,
+   "cats": [
+    "install",
+    "perf"
+   ],
+   "media": [
+    {
+     "id": "m10",
+     "type": "video",
+     "src": "vd5.mp4",
+     "poster": "vd5.webp",
+     "w": 1280,
+     "h": 720,
+     "role": "work"
+    }
+   ],
+   "ko": {
+    "title": "영상 제목 자리",
+    "medium": "영상 설치, 컬러, 사운드, 가변 크기",
+    "size": "",
+    "text": "영상 설명이 들어갈 자리입니다. 작가의 원고로 교체합니다.",
+    "credits": []
+   },
+   "en": {
+    "title": "Video Title",
+    "medium": "Video installation, colour, sound, dimensions variable",
+    "size": "",
+    "text": "This is where the description goes. Replace it with the artist’s text.",
+    "credits": []
+   },
+   "updated": "2026-12-11T13:35:02.455Z"
+  }
+ ],
+ "categories": [
+  {
+   "id": "all",
+   "ko": "전체",
+   "en": "All"
+  },
+  {
+   "id": "single",
+   "ko": "단채널",
+   "en": "Single-channel"
+  },
+  {
+   "id": "install",
+   "ko": "설치",
+   "en": "Installation"
+  },
+  {
+   "id": "perf",
+   "ko": "퍼포먼스",
+   "en": "Performance"
+  }
+ ]
+}

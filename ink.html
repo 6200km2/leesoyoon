@@ -64,39 +64,37 @@
 
 <footer class="foot">© 2026 Lee Soyoon</footer>
 
-<script src="ink.js"></script>
+<script src="content.js"></script>
 <script src="shell.js"></script>
 <script>
-(function(){
-  const L = window.LANG || 'ko';
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+(async function(){
   const grid = document.getElementById('grid');
+  try{
+    const { items } = await LS.load('ink');
+    if(!items.length) return LS.empty(grid, '등록된 작업이 없습니다.', 'No ink work yet.');
+    grid.innerHTML = items.map(k => {
+      const d = LS.txt(k);
+      return `<a href="ink-work.html?i=${encodeURIComponent(k.id)}" aria-label="${LS.esc(d.title)}">
+        ${LS.tag(LS.cover(k), { alt: '' })}
+        <span class="chip">${LS.esc(d.title)}<span class="y">${LS.esc(k.year)}</span></span></a>`;
+    }).join('');
 
-  grid.innerHTML = INK.map(k => {
-    const d = k[L] || k.ko, c = k.cover;
-    const vis = c.type === 'video'
-      ? `<video src="${c.src}" poster="${c.poster}" width="${c.w}" height="${c.h}" muted loop playsinline preload="none"></video>`
-      : `<img src="${c.src}" alt="" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`;
-    return `<a href="ink-work.html?i=${encodeURIComponent(k.id)}" aria-label="${esc(d.title)}">
-      ${vis}<span class="chip">${esc(d.title)}<span class="y">${esc(k.year)}</span></span></a>`;
-  }).join('');
+    const play = a => { const v = a.querySelector('video'); if (v) v.play().catch(()=>{}); };
+    const stop = a => { const v = a.querySelector('video'); if (v) { v.pause(); v.currentTime = 0; } };
 
-  const play  = a => { const v = a.querySelector('video'); if (v) v.play().catch(()=>{}); };
-  const stop  = a => { const v = a.querySelector('video'); if (v) { v.pause(); v.currentTime = 0; } };
-
-  if (matchMedia('(hover:hover)').matches) {
-    grid.addEventListener('pointerenter', e => { const a = e.target.closest('a'); if (a) play(a); }, true);
-    grid.addEventListener('pointerleave', e => { const a = e.target.closest('a'); if (a) stop(a); }, true);
-    grid.addEventListener('focusin',  e => { const a = e.target.closest('a'); if (a) play(a); });
-    grid.addEventListener('focusout', e => { const a = e.target.closest('a'); if (a) stop(a); });
-  } else {
-    // 커서가 없는 기기에서는 화면에 들어온 것이 재생됩니다.
-    const io = new IntersectionObserver(es => es.forEach(en => {
-      en.target.classList.toggle('live', en.isIntersecting);
-      en.isIntersecting ? play(en.target) : stop(en.target);
-    }), { threshold: .55 });
-    grid.querySelectorAll('a').forEach(a => io.observe(a));
-  }
+    if (matchMedia('(hover:hover)').matches) {
+      grid.addEventListener('pointerenter', e => { const a = e.target.closest('a'); if (a) play(a); }, true);
+      grid.addEventListener('pointerleave', e => { const a = e.target.closest('a'); if (a) stop(a); }, true);
+      grid.addEventListener('focusin',  e => { const a = e.target.closest('a'); if (a) play(a); });
+      grid.addEventListener('focusout', e => { const a = e.target.closest('a'); if (a) stop(a); });
+    } else {
+      const io = new IntersectionObserver(es => es.forEach(en => {
+        en.target.classList.toggle('live', en.isIntersecting);
+        en.isIntersecting ? play(en.target) : stop(en.target);
+      }), { threshold: .55 });
+      grid.querySelectorAll('a').forEach(a => io.observe(a));
+    }
+  }catch(err){ console.error(err); LS.failed(grid); }
 })();
 </script>
 </body>
