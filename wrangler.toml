@@ -17,5 +17,23 @@ not_found_handling = "none"
 binding = "STORE"
 id = "e110e7a4fbb54f17aa5991aae5fd2efc"
 
-# 비밀 값(GITHUB_CLIENT_SECRET, IMAGEKIT_PRIVATE_KEY 등)은 여기 적지 않습니다.
-# Cloudflare 대시보드의 Settings → Variables and Secrets 에만 넣습니다.
+# 비밀이 아닌 설정값.
+#
+# 중요: 배포할 때마다 이 파일이 기준이 됩니다. 대시보드에서 Text 로 넣은 값은
+# 다음 배포 때 지워지므로, 비밀이 아닌 값은 반드시 여기에 적어 둡니다.
+# 진짜 비밀 값은 여기 적지 않고 대시보드에 Secret 으로 넣습니다.
+# Secret 으로 넣은 것은 배포해도 지워지지 않습니다.
+#
+# 대시보드에 Secret 으로 넣을 것:
+#   GITHUB_CLIENT_ID       (공개 값이지만 아직 몰라서 Secret 으로. 알려 주시면 여기로 옮깁니다)
+#   GITHUB_CLIENT_SECRET
+#   SESSION_SECRET
+#   IMAGEKIT_PUBLIC_KEY    (나중에)
+#   IMAGEKIT_PRIVATE_KEY   (나중에)
+#   IMAGEKIT_URL_ENDPOINT  (나중에)
+[vars]
+ADMIN_LOGINS = "6200km2"
+REPO_OWNER = "6200km2"
+REPO_NAME = "leesoyoon"
+REPO_BRANCH = "main"
+IMAGEKIT_FOLDER = "leesoyoon"
