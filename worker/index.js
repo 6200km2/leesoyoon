@@ -26,6 +26,9 @@ const CORE = ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'ADMIN_LOGINS', 'SESSI
               'REPO_OWNER', 'REPO_NAME', 'REPO_BRANCH'];
 /* 사진·영상 업로드에만 쓰이는 것. 없어도 관리 화면에는 들어갈 수 있습니다. */
 const UPLOAD = ['IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'];
+
+/* 저장소 안에서 작품 자료가 있는 곳. 정적 파일이 public/ 아래로 옮겨졌으므로 여기도 같이 따라갑니다. */
+const CONTENT_DIR = 'public/content';
 const SESSION_HOURS = 12;
 const COOKIE = 'ls_session';
 
@@ -142,7 +145,7 @@ const b64decode = b64 => {
 };
 
 async function readPublished(env, session, kind) {
-  const p = `/repos/${env.REPO_OWNER}/${env.REPO_NAME}/contents/content/${kind}.json?ref=${env.REPO_BRANCH}`;
+  const p = `/repos/${env.REPO_OWNER}/${env.REPO_NAME}/contents/${CONTENT_DIR}/${kind}.json?ref=${env.REPO_BRANCH}`;
   const r = await gh(env, session, p);
   if (r.status === 404) return { data: { kind, rev: 0, updated: null, items: [] }, sha: null };
   if (!r.ok) throw fail(502, 'github_read_failed', `GitHub에서 ${kind} 자료를 읽지 못했습니다. (${r.status})`);
@@ -157,7 +160,7 @@ async function writePublished(env, session, kind, data, sha, message) {
     branch: env.REPO_BRANCH
   };
   if (sha) body.sha = sha;
-  const r = await gh(env, session, `/repos/${env.REPO_OWNER}/${env.REPO_NAME}/contents/content/${kind}.json`, {
+  const r = await gh(env, session, `/repos/${env.REPO_OWNER}/${env.REPO_NAME}/contents/${CONTENT_DIR}/${kind}.json`, {
     method: 'PUT', body: JSON.stringify(body)
   });
   if (r.status === 409 || r.status === 422) {
