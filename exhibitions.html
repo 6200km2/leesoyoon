@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exhibitions — 이소윤</title>
+<meta name="description" content="이소윤 작가의 전시 기록.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.page{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:clamp(14px,3vh,34px) max(4vw,18px) 0}
+.exgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(30px,4.4vh,56px) clamp(20px,2.4vw,34px);margin:0;padding:0;list-style:none}
+.ex a{display:block;text-decoration:none;color:inherit}
+.ex figure{margin:0}
+.ex img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--deep);
+  filter:saturate(.92) brightness(.98);transition:filter .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.ex a:hover img,.ex a:focus-visible img{filter:saturate(1) brightness(1.06);transform:translateY(-3px)}
+.ex figcaption{padding-top:13px;font-size:13.5px;line-height:1.62;color:rgb(233 236 223/.62)}
+.ex .t{display:block;color:var(--paper);letter-spacing:.01em}
+.ex .y{font-family:"Inter Tight",sans-serif;font-weight:300}
+@media(max-width:980px){.exgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.exgrid{grid-template-columns:1fr;gap:34px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="sig" href="index.html"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="Main">
+    <a href="exhibitions.html" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs" aria-current="page">WORKS</a>
+    <a href="index.html#antidote">ABOUT</a>
+    <a href="index.html#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
+  </nav>
+</header>
+
+<div class="orbs" id="orbs" hidden>
+  <nav class="orbwrap" aria-label="Works">
+    <a class="orb" href="exhibitions.html" style="--arc:-26px;--d:150ms"><span>EXHIBITIONS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-10px;--d:80ms"><span>PAINTINGS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:0px;--d:0ms"><span>VIDEOS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-10px;--d:80ms"><span>INK</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-26px;--d:150ms"><span>DRAWINGS</span></a>
+  </nav>
+</div>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<main class="page">
+  <h1 class="srk">Exhibitions</h1>
+  <ul class="exgrid" id="grid"></ul>
+</main>
+
+<footer class="foot">© 2026 Lee Soyoon</footer>
+
+<script src="exhibitions.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const grid = document.getElementById('grid');
+  grid.innerHTML = EXHIBITIONS.map(e => {
+    const d = e[L] || e.ko;
+    return `<li class="ex"><a href="exhibition.html?e=${encodeURIComponent(e.id)}">
+      <figure>
+        <img src="${e.cover}" alt="${d.title}" loading="lazy" decoding="async" width="1200" height="800">
+        <figcaption><span class="t">${d.title}</span><span class="y">${e.year}</span><br>${d.venue}, ${d.city}</figcaption>
+      </figure></a></li>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

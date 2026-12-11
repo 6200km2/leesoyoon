@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exhibition — 이소윤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.page{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:clamp(14px,3vh,34px) max(4vw,18px) 0}
+.hero img{width:100%;height:auto;display:block;background:var(--deep)}
+.head{padding:clamp(44px,7vh,88px) 0 0}
+.head h1{font-weight:200;font-size:clamp(26px,3.4vw,44px);line-height:1.3;letter-spacing:.02em;margin:0;color:var(--paper)}
+.head h1 .suf{font-weight:200;opacity:.75;margin-left:.22em}
+.meta{margin:clamp(42px,7vh,86px) 0 0;font-size:13.5px;line-height:1.72;color:rgb(233 236 223/.62)}
+.meta .y{font-family:"Inter Tight",sans-serif;font-weight:300;display:block}
+.body{max-width:680px;margin:clamp(44px,7vh,84px) 0 0;font-size:15.5px;line-height:1.95;color:rgb(233 236 223/.82)}
+.body p{margin:0 0 1.35em}
+.body p:last-child{margin-bottom:0}
+.gal{columns:3;column-gap:clamp(14px,1.8vw,26px);margin:clamp(60px,10vh,120px) 0 0;padding:0}
+.gal img{width:100%;height:auto;display:block;margin:0 0 clamp(14px,1.8vw,26px);break-inside:avoid;background:var(--deep);filter:saturate(.95)}
+.back{display:inline-flex;align-items:center;gap:.6em;margin:clamp(56px,9vh,110px) 0 0;text-decoration:none;
+  font-family:"Cormorant Garamond",serif;font-size:14px;letter-spacing:.18em;color:rgb(233 236 223/.62);transition:color .3s}
+.back:hover,.back:focus-visible{color:var(--paper)}
+@media(max-width:980px){.gal{columns:2}}
+@media(max-width:560px){.gal{columns:1}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="sig" href="index.html"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="Main">
+    <a href="exhibitions.html" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs" aria-current="page">WORKS</a>
+    <a href="index.html#antidote">ABOUT</a>
+    <a href="index.html#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
+  </nav>
+</header>
+
+<div class="orbs" id="orbs" hidden>
+  <nav class="orbwrap" aria-label="Works">
+    <a class="orb" href="exhibitions.html" style="--arc:-26px;--d:150ms"><span>EXHIBITIONS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-10px;--d:80ms"><span>PAINTINGS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:0px;--d:0ms"><span>VIDEOS</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-10px;--d:80ms"><span>INK</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-26px;--d:150ms"><span>DRAWINGS</span></a>
+  </nav>
+</div>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<main class="page" id="main"></main>
+
+<footer class="foot">© 2026 Lee Soyoon</footer>
+
+<script src="exhibitions.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const id = new URLSearchParams(location.search).get('e');
+  const ex = EXHIBITIONS.find(x => x.id === id) || EXHIBITIONS[0];
+  const d = ex[L] || ex.ko;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const paras = esc(d.text).split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  const gal = ex.images.map(src => `<img src="${src}" alt="" loading="lazy" decoding="async" width="1200" height="800">`).join('');
+  document.title = d.title + ' — 이소윤';
+  document.getElementById('main').innerHTML = `
+    <div class="hero"><img src="${ex.cover}" alt="${esc(d.title)}" width="1200" height="800" decoding="async"></div>
+    <div class="head"><h1>${esc(d.title)}${L === 'ko' ? '<span class="suf">展</span>' : ''}</h1>
+      <p class="meta"><span class="y">${esc(ex.year)}</span>${esc(d.venue)}, ${esc(d.city)}</p>
+    </div>
+    <div class="body">${paras}</div>
+    <div class="gal">${gal}</div>
+    <a class="back" href="exhibitions.html">← ${L === 'ko' ? '전시 목록' : 'All exhibitions'}</a>`;
+})();
+</script>
+</body>
+</html>
