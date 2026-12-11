@@ -10,6 +10,7 @@
   --ok:#7fab8c; --warn:#d9a66b; --bad:#d98282;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}   /* .app{display:grid} 가 hidden 을 덮어쓰지 않도록 */
 html,body{margin:0;padding:0}
 body{
   background:var(--deep); color:var(--paper); min-height:100dvh;

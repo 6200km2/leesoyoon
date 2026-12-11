@@ -118,7 +118,7 @@ async function doSave(kind) {
   state('<span class="spin"></span> 저장 중…');
   try {
     const st = S.store[kind];
-    const res = await api('/api/content/' + kind, {
+    const res = await api('../api/content/' + kind, {
       method: 'PUT',
       body: JSON.stringify({ sha: st.sha, data: { kind, rev: st.rev, updated: nowISO(), items: st.items, categories: st.categories } })
     });
@@ -135,7 +135,7 @@ async function doPublish(kind) {
   state('<span class="spin"></span> 게시하는 중…');
   try {
     const st = S.store[kind];
-    const res = await api('/api/content/' + kind + '/publish', {
+    const res = await api('../api/content/' + kind + '/publish', {
       method: 'POST',
       body: JSON.stringify({ sha: st.sha, data: { kind, rev: st.rev, updated: nowISO(), items: st.items, categories: st.categories } })
     });
@@ -158,7 +158,7 @@ async function doPublish(kind) {
 
 async function doDiscard(kind) {
   if (!confirm('임시저장한 내용을 버리고 게시된 내용으로 되돌릴까요?')) return;
-  await api('/api/content/' + kind + '/draft', { method: 'DELETE' });
+  await api('../api/content/' + kind + '/draft', { method: 'DELETE' });
   await loadStore();
   route();
 }
@@ -532,7 +532,7 @@ function mountUploader(root, kind, it) {
 
 /* 파일 하나를 ImageKit으로. 비밀 키는 서버에만 있고, 브라우저는 1회용 인증값만 받습니다. */
 async function upload(file, onProgress) {
-  const auth = await api('/api/upload-auth');
+  const auth = await api('../api/upload-auth');
   const fd = new FormData();
   fd.append('file', file);
   fd.append('fileName', file.name);
@@ -683,16 +683,52 @@ function route() {
   return viewHome();
 }
 
-async function loadStore() { S.store = await api('/api/content'); }
+async function loadStore() { S.store = await api('../api/content'); }
 
 addEventListener('hashchange', route);
 addEventListener('beforeunload', e => {
   if (Object.values(S.dirty).some(Boolean)) { e.preventDefault(); e.returnValue = ''; }
 });
 
+/* 서버(Cloudflare Pages Functions)가 붙어 있는지, 설정이 끝났는지 확인합니다 */
+async function probe() {
+  let r;
+  try { r = await fetch('../api/health', { credentials: 'same-origin' }); }
+  catch (e) { return { state: 'no-backend' }; }
+  if (!r.ok && r.status !== 500) return { state: 'no-backend' };
+  if (!(r.headers.get('content-type') || '').includes('json')) return { state: 'no-backend' };
+  const d = await r.json().catch(() => null);
+  if (!d) return { state: 'no-backend' };
+  if (!d.ok) return { state: 'needs-config', missing: d.missing || [], kv: d.kv };
+  return { state: 'ok' };
+}
+
+function bootPanel(title, lines) {
+  $('#boot').outerHTML = `<main class="main" style="max-width:620px;margin:0 auto">
+    <div class="phead"><div><h1>${esc(title)}</h1></div></div>
+    <div class="bar warn" style="display:block">${lines}</div>
+  </main>`;
+}
+
 (async function boot() {
+  const p = await probe();
+  if (p.state === 'no-backend') {
+    return bootPanel('아직 관리 서버가 연결되지 않았습니다', `
+      <p style="margin:0 0 12px">지금 보고 계신 주소는 <b>파일만 내보내는 곳</b>이라 로그인과 저장을 처리할 서버가 없습니다.
+      관리 화면은 Cloudflare Pages에 올린 뒤부터 열립니다.</p>
+      <p style="margin:0 0 12px">저장소의 <b>DEPLOY.md</b> 에 순서가 적혀 있습니다. 설정이 끝나면
+      <code>/api/health</code> 가 <code>{"ok":true}</code> 를 돌려주고, 이 화면에 로그인 창이 나옵니다.</p>
+      <p style="margin:0"><a class="btn sm" href="../index.html">사이트로 돌아가기</a></p>`);
+  }
+  if (p.state === 'needs-config') {
+    return bootPanel('설정이 조금 남았습니다', `
+      <p style="margin:0 0 12px">서버는 붙었지만 아래 환경변수가 아직 비어 있습니다.
+      Cloudflare Pages → Settings → Variables and Secrets 에 넣고 다시 배포해 주세요.</p>
+      <p style="margin:0 0 12px"><b>${esc((p.missing || []).join(', ') || '없음')}</b>${p.kv ? '' : '<br>그리고 KV 바인딩 <b>STORE</b> 가 연결되어 있지 않습니다.'}</p>
+      <p style="margin:0"><a class="btn sm" href="../index.html">사이트로 돌아가기</a></p>`);
+  }
   try {
-    const me = await api('/api/me');
+    const me = await api('../api/me');
     if (!me.user) { location.href = 'login.html'; return; }
     S.user = me.user;
     await loadStore();
@@ -705,7 +741,7 @@ addEventListener('beforeunload', e => {
   $('#app').hidden = false;
   $('#who').innerHTML = `${S.user.avatar ? `<img src="${esc(S.user.avatar)}" alt="">` : ''}<span>${esc(S.user.name)}</span>`;
   $('#logout').addEventListener('click', async () => {
-    await api('/api/auth/logout', { method: 'POST' });
+    await api('../api/auth/logout', { method: 'POST' });
     try { localStorage.removeItem('ls-admin'); } catch (e) {}
     location.href = 'login.html';
   });

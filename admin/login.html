@@ -15,7 +15,7 @@
 
     <p class="msg" id="msg" hidden></p>
 
-    <a class="btn primary" id="go" href="/api/auth/login?next=/admin/">GitHub 계정으로 로그인</a>
+    <a class="btn primary" id="go" href="../api/auth/login?next=/admin/">GitHub 계정으로 로그인</a>
 
     <p class="help">처음이신가요? 받으신 초대 메일로 GitHub 계정을 만든 뒤 이 버튼을 누르시면 됩니다.
       비밀번호는 GitHub에서 관리하므로 이 사이트에는 저장되지 않습니다.</p>
@@ -34,7 +34,29 @@
   const e = new URLSearchParams(location.search).get('e');
   if (e && reasons[e]) { const m = document.getElementById('msg'); m.textContent = reasons[e]; m.hidden = false; }
   const next = new URLSearchParams(location.search).get('next');
-  if (next && next.startsWith('/admin/')) document.getElementById('go').href = '/api/auth/login?next=' + encodeURIComponent(next);
+  if (next && next.startsWith('/admin/')) document.getElementById('go').href = '../api/auth/login?next=' + encodeURIComponent(next);
+
+  /* 서버가 아직 안 붙었으면 버튼 대신 까닭을 보여 줍니다 */
+  fetch('../api/health', { credentials: 'same-origin' })
+    .then(r => (r.ok || r.status === 500) && (r.headers.get('content-type') || '').includes('json') ? r.json() : null)
+    .then(d => {
+      const go = document.getElementById('go'), m = document.getElementById('msg');
+      if (!d) {
+        go.remove();
+        m.textContent = '이 주소에는 로그인을 처리할 서버가 없습니다. Cloudflare Pages에 올린 뒤부터 관리 화면이 열립니다. 저장소의 DEPLOY.md를 참고해 주세요.';
+        m.hidden = false;
+      } else if (!d.ok) {
+        go.remove();
+        m.textContent = '설정이 조금 남았습니다. 아직 비어 있는 환경변수: ' + ((d.missing || []).join(', ') || '없음') + (d.kv ? '' : ' / KV 바인딩 STORE 미연결');
+        m.hidden = false;
+      }
+    })
+    .catch(() => {
+      const go = document.getElementById('go'), m = document.getElementById('msg');
+      go.remove();
+      m.textContent = '이 주소에는 로그인을 처리할 서버가 없습니다. Cloudflare Pages에 올린 뒤부터 관리 화면이 열립니다.';
+      m.hidden = false;
+    });
 })();
 </script>
 </body>
