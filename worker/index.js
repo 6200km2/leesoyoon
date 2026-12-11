@@ -1,12 +1,12 @@
-/* 이소윤 포트폴리오 — 관리자 API (Cloudflare Pages Functions)
+/* 이소윤 포트폴리오 — Worker (정적 파일 + 관리자 API)
  *
- * 이 파일 하나가 /api/* 요청을 모두 받습니다. 사이트와 같은 주소에서 돌아가므로
- * 로그인 쿠키가 자사 쿠키로 취급되고, 브라우저가 가로막지 않습니다.
+ * public/ 안의 파일을 그대로 내보내고, /api/* 요청만 이 코드가 처리합니다.
+ * 사이트와 같은 주소에서 돌아가므로 로그인 쿠키가 자사 쿠키로 취급됩니다.
  *
- * 필요한 환경변수 (Cloudflare 대시보드 → Settings → Environment variables, 전부 Secret):
+ * 필요한 환경변수 (Cloudflare 대시보드 → Settings → Variables and Secrets, 전부 Secret):
  *   GITHUB_CLIENT_ID      GitHub OAuth App의 Client ID
  *   GITHUB_CLIENT_SECRET  같은 앱의 Client Secret
- *   ADMIN_LOGINS          접근을 허용할 GitHub 아이디, 쉼표로 구분. 예) soyoon,suji
+ *   ADMIN_LOGINS          접근을 허용할 GitHub 아이디, 쉼표로 구분. 예) soyoon,6200km2
  *   SESSION_SECRET        아무 긴 임의 문자열 (로그인 쿠키 서명용)
  *   REPO_OWNER            저장소 소유자. 예) 6200km2
  *   REPO_NAME             저장소 이름.   예) leesoyoon
@@ -14,10 +14,9 @@
  *   IMAGEKIT_PUBLIC_KEY   ImageKit Public Key
  *   IMAGEKIT_PRIVATE_KEY  ImageKit Private Key   ← 절대 브라우저로 내보내지 않습니다
  *   IMAGEKIT_URL_ENDPOINT 예) https://ik.imagekit.io/xxxxxx
- *   IMAGEKIT_FOLDER       이 사이트가 쓸 폴더. 예) /leesoyoon   (다른 폴더는 건드리지 않습니다)
+ *   IMAGEKIT_FOLDER       이 사이트가 쓸 폴더. 예) leesoyoon  (다른 폴더는 건드리지 않습니다)
  *
- * 필요한 KV 바인딩:
- *   STORE                 로그인 세션과 임시저장(비공개)을 담습니다. 공개 저장소에 들어가지 않습니다.
+ * KV 바인딩 STORE 와 정적 파일 바인딩 ASSETS 는 wrangler.toml 에 적혀 있습니다.
  */
 
 const KINDS = ['exhibitions', 'paintings', 'videos', 'ink', 'drawings'];
@@ -203,8 +202,7 @@ function validate(env, kind, data) {
 
 /* ─────────────────────────── 라우팅 ─────────────────────────── */
 
-export async function onRequest(context) {
-  const { request, env } = context;
+async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   const seg = path ? path.split('/') : [];
@@ -389,3 +387,14 @@ export async function onRequest(context) {
     return fail(500, 'server_error', '서버에서 문제가 생겼습니다: ' + (e && e.message ? e.message : String(e)));
   }
 }
+
+/* 정적 파일이 아닌 요청만 여기로 옵니다. /api/* 는 우리가 처리하고, 나머지는 파일로 돌려보냅니다. */
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      return handleApi(request, env);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
