@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lee Soyoon — 해독제</title>
+<script>(function(){var q=new URLSearchParams(location.search).get('lang');var l=(q==='ko'||q==='en')?q:((function(){try{return localStorage.getItem('ls-lang')}catch(e){return null}})()||'ko');window.LANG=l;document.documentElement.lang=l;try{localStorage.setItem('ls-lang',l)}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
@@ -131,8 +132,12 @@ main{position:relative;z-index:1}
 .pair{opacity:var(--wo,0);position:relative;width:100%;display:flex;justify-content:space-between;align-items:flex-start}
 .pair b{font-family:"Noto Sans KR","Inter Tight",sans-serif;font-weight:200;font-size:clamp(30px,6.4vw,92px);line-height:1;letter-spacing:0;color:var(--paper);display:flex;flex-direction:column;align-items:center;will-change:transform}
 .st{position:relative;display:inline-block;line-height:1}
-.st .kr{display:inline-block;opacity:var(--ka,1)}
-.st .hj{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(var(--hs,.93));transform-origin:50% 50%;white-space:nowrap;opacity:var(--ha,0)}
+.st .kr{display:inline-block;opacity:var(--ka,1);font-style:normal}
+.st .kr .ro{display:none}
+html[lang=en] .st .kr .ko{display:none}
+html[lang=en] .st .kr .ro{display:inline}
+html[lang=en] .stagehd small{display:none}
+.st .hj{font-style:normal;position:absolute;left:50%;top:0;transform:translateX(-50%) scale(var(--hs,.93));transform-origin:50% 50%;white-space:nowrap;opacity:var(--ha,0)}
 .srk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pair em{font-family:"Inter Tight",sans-serif;font-style:normal;font-weight:300;font-size:.17em;letter-spacing:.3em;padding-left:.3em;color:rgb(233 236 223/.72);opacity:var(--la,0);margin-top:.58em;white-space:nowrap}
 .intro{max-width:640px;margin:0 auto;padding-top:clamp(24px,6vh,64px) !important;position:relative;z-index:2;text-align:center;padding:0 8px clamp(220px,42svh,420px)}   /* 1→2섹션과 같은 템포의 긴 여백 */
@@ -289,8 +294,8 @@ html.veiled .top{opacity:.6}
       <div class="split" id="split">
         <div class="pair" id="pair">
           <span class="srk">해독</span>
-          <b id="wl"><span class="st"><i class="kr" aria-hidden="true">해</i><i class="hj">解讀</i></span><em>DECODE</em></b>
-          <b id="wr"><span class="st"><i class="kr" aria-hidden="true">독</i><i class="hj">解毒</i></span><em>DETOX</em></b>
+          <b id="wl"><span class="st"><i class="kr" aria-hidden="true"><span class="ko">해</span><span class="ro">HAE</span></i><i class="hj">解讀</i></span><em>DECODE</em></b>
+          <b id="wr"><span class="st"><i class="kr" aria-hidden="true"><span class="ko">독</span><span class="ro">DOK</span></i><i class="hj">解毒</i></span><em>DETOX</em></b>
         </div>
       </div>
     </div>
@@ -367,27 +372,26 @@ html.veiled .top{opacity:.6}
   </section>
 </main>
 
+<script src="home.en.js"></script>
 <script>
 {
   /* WORKS 하위메뉴 */
-  /* 언어: 한 번 고르면 사이트 전체에 적용됩니다 */
+  /* 언어: 고르는 일은 <head>에서 끝났고, 여기서는 버튼과 영어 원고만 */
   (function(){
-    const KEY='ls-lang';
-    const q=new URLSearchParams(location.search).get('lang');
-    const lang=(q==='ko'||q==='en')?q:(localStorage.getItem(KEY)||'ko');
-    window.LANG=lang; document.documentElement.lang=lang;
-    try{localStorage.setItem(KEY,lang);}catch(e){}
+    const lang=window.LANG||'ko';
+    if(lang==='en'&&typeof window.applyEN==='function'){ try{ window.applyEN(); }catch(e){} }
     const bar=document.querySelector('.lang'); if(!bar) return;
     bar.querySelectorAll('button[data-lang]').forEach(b=>{
       b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
       b.addEventListener('click',()=>{
         if(b.dataset.lang===lang) return;
-        try{localStorage.setItem(KEY,b.dataset.lang);}catch(e){}
+        try{localStorage.setItem('ls-lang',b.dataset.lang);}catch(e){}
         const u=new URL(location.href); u.searchParams.set('lang',b.dataset.lang);
         location.href=u.toString();
       });
     });
   })();
+  const TT=(ko,key)=>((window.LANG==='en'&&window.EN_STRINGS&&window.EN_STRINGS[key])||ko);
 
   const mworks=document.getElementById('mworks'), orbs=document.getElementById('orbs');
   if(mworks&&orbs){
@@ -769,14 +773,14 @@ html.veiled .top{opacity:.6}
     const fig=document.createElement('figure'); fig.className='lift'; fig.setAttribute('role','dialog'); fig.setAttribute('aria-label',b.dataset.title);
     fig.style.cssText=`width:${w}px;height:${h}px;left:${cx-w/2}px;top:${top}px`;
     const img=new Image(); img.src=im.currentSrc||im.src; img.alt=b.dataset.title;
-    const x=document.createElement('button'); x.type='button'; x.className='vclose'; x.setAttribute('aria-label','책장에 다시 꽂기'); x.textContent='×';
+    const x=document.createElement('button'); x.type='button'; x.className='vclose'; x.setAttribute('aria-label',TT('책장에 다시 꽂기','putBack')); x.textContent='×';
     fig.append(img,x); box.append(fig);
     b.classList.add('lifted'); wrap.classList.add('open'); veil.classList.add('on'); document.documentElement.classList.add('veiled');
     const stage=[...document.querySelectorAll('.shelfwrap')].indexOf(wrap)+1;
     // 설명은 화면 왼쪽 아래(왼쪽 정렬) — 작품은 정면 중앙, 설명은 왼쪽 아래로 시선을 나눔
     { const P=document.getElementById('pinfo'); P.textContent='';
       const n=document.createElement('span'),t=document.createElement('b'),m=document.createElement('span'),d=document.createElement('span');
-      n.className='vnum'; n.textContent='포착 '+stage+' · '+(books.indexOf(b)+1)+' / '+books.length; t.textContent=b.dataset.title; m.className='vmeta'; m.textContent=b.dataset.meta; d.className='vdesc'; d.textContent=b.dataset.desc||'';
+      n.className='vnum'; n.textContent=TT('포착','stageWord')+' '+stage+' · '+(books.indexOf(b)+1)+' / '+books.length; t.textContent=b.dataset.title; m.className='vmeta'; m.textContent=b.dataset.meta; d.className='vdesc'; d.textContent=b.dataset.desc||'';
       P.append(n,t,m,d); P.classList.add('on'); fig.setAttribute('aria-describedby','pinfo'); }
     const dx=(f.left-B.left)-(cx-w/2), dy=(f.top-B.top)-top;
     const done=()=>{fig.classList.add('ready');x.focus({preventScroll:true});};
@@ -802,7 +806,7 @@ html.veiled .top{opacity:.6}
     const cap=wrap.querySelector('.shelfcap'),books=[...wrap.querySelectorAll('.book')],idle=cap.innerHTML;
     const show=(b,o)=>{ cap.classList.toggle('detail',!!(o&&o.detail)); if(!b){cap.innerHTML=idle;return;} const i=books.indexOf(b); cap.textContent='';
       if(o&&o.detail){ const n=document.createElement('span'),t=document.createElement('b'),m=document.createElement('span'),d=document.createElement('span');
-        n.className='vnum'; n.textContent='포착 '+o.stage+' · '+(i+1)+' / '+books.length; t.textContent=b.dataset.title; m.textContent=b.dataset.meta; d.className='vdesc'; d.textContent=b.dataset.desc||'';
+        n.className='vnum'; n.textContent=TT('포착','stageWord')+' '+o.stage+' · '+(i+1)+' / '+books.length; t.textContent=b.dataset.title; m.textContent=b.dataset.meta; d.className='vdesc'; d.textContent=b.dataset.desc||'';
         cap.append(n,t,m,d); return; }
       const l=document.createElement('span'),r=document.createElement('span'),t=document.createElement('b');
       t.textContent=b.dataset.title; l.append(t,document.createTextNode(' · '+b.dataset.meta)); r.textContent=(i+1)+' / '+books.length; cap.append(l,r); };
