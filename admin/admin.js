@@ -700,11 +700,13 @@ addEventListener('beforeunload', e => {
     $('#boot').textContent = '관리 화면을 불러오지 못했습니다: ' + e.message;
     return;
   }
+  try { localStorage.setItem('ls-admin', '1'); } catch (e) {}   /* footer의 관리 링크를 드러내기 위한 표시 */
   $('#boot').remove();
   $('#app').hidden = false;
   $('#who').innerHTML = `${S.user.avatar ? `<img src="${esc(S.user.avatar)}" alt="">` : ''}<span>${esc(S.user.name)}</span>`;
   $('#logout').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' });
+    try { localStorage.removeItem('ls-admin'); } catch (e) {}
     location.href = 'login.html';
   });
   route();

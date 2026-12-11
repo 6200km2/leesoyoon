@@ -58,6 +58,10 @@ a{color:inherit}
 .contact{max-width:640px;margin:0 auto;padding:clamp(80px,16vh,160px) 8px clamp(100px,20vh,200px);text-align:center;position:relative;z-index:2}
 .contact h2{font-family:"Inter Tight",sans-serif;font-weight:200;font-size:clamp(20px,2.2vw,28px);letter-spacing:.24em;padding-left:.24em;margin:0 0 16px}
 .contact p{color:rgb(233 236 223/.6);margin:0}
+.foot{position:relative;z-index:2;padding:clamp(40px,7vh,80px) max(4vw,18px) clamp(40px,7vh,70px);font-family:"Inter Tight",sans-serif;font-size:12px;letter-spacing:.1em;color:rgb(233 236 223/.4);display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.foot .adm{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.2em;text-decoration:none;color:rgb(233 236 223/.26);padding:6px 2px;transition:color .35s ease}
+.foot .adm:hover,.foot .adm:focus-visible{color:rgb(233 236 223/.8)}
+.foot .adm[hidden]{display:none}
 a:focus-visible{outline:1px solid var(--mist);outline-offset:3px}
 
 /* 배경 — 흐르는 그라데이션 (프로젝트 문서 「배경 스타일 가이드」 짜임 그대로, 색만 이 작업 팔레트)
@@ -372,6 +376,11 @@ html.veiled .top{opacity:.6}
   </section>
 </main>
 
+<footer class="foot">
+  <span>© 2026 Lee Soyoon</span>
+  <a class="adm" href="admin/" hidden>관리</a>
+</footer>
+
 <script src="home.en.js"></script>
 <script>
 {
@@ -392,6 +401,15 @@ html.veiled .top{opacity:.6}
     });
   })();
   const TT=(ko,key)=>((window.LANG==='en'&&window.EN_STRINGS&&window.EN_STRINGS[key])||ko);
+
+  /* 관리자에게만 보이는 footer 링크 */
+  (function(){
+    const a=document.querySelector('.foot .adm'); if(!a) return;
+    let flag=null; try{flag=localStorage.getItem('ls-admin');}catch(e){}
+    if(!flag) return;
+    fetch('api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null)
+      .then(d=>{ if(d&&d.user) a.hidden=false; }).catch(()=>{});
+  })();
 
   const mworks=document.getElementById('mworks'), orbs=document.getElementById('orbs');
   if(mworks&&orbs){

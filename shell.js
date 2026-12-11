@@ -50,3 +50,17 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && orbs.classList.contains('on')) { shutOrbs(); mworks.focus(); } });
   addEventListener('scroll', () => { if (orbs.classList.contains('on') && scrollY > 40) shutOrbs(); }, { passive: true });
 })();
+
+/* 관리자에게만 보이는 footer 링크.
+   로그인한 적이 있는 브라우저에서만 서버에 물어봅니다. 방문자는 요청조차 하지 않습니다. */
+(function () {
+  const a = document.querySelector('.foot .adm');
+  if (!a) return;
+  let flag = null;
+  try { flag = localStorage.getItem('ls-admin'); } catch (e) {}
+  if (!flag) return;
+  fetch('api/me', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && d.user) a.hidden = false; })
+    .catch(() => {});
+})();
