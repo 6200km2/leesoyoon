@@ -39,6 +39,10 @@ a{color:inherit}
 .menu a:hover,.menu a:focus-visible{background:rgb(233 236 223/.1)}
 /* WORKS 하위메뉴 — 화면 한가운데로 떠오르는 다섯 개의 원 */
 .menu a{letter-spacing:.16em;padding-left:calc(12px + .16em)}
+.lang{display:flex;align-items:center;margin-left:6px;font-family:"Cormorant Garamond",serif;font-size:12.5px;letter-spacing:.12em}
+.lang button{background:none;border:0;color:inherit;font:inherit;padding:9px 6px;min-height:44px;cursor:pointer;opacity:.5;transition:opacity .3s}
+.lang button[aria-pressed="true"]{opacity:1;color:var(--peach)}
+.lang span{opacity:.3}
 .orbs{position:fixed;inset:0;z-index:30;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .55s ease}
 .orbs::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgb(13 29 22/.9),rgb(13 29 22/.74) 58%,rgb(13 29 22/.46));-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
 .orbs.on{opacity:1;pointer-events:auto}
@@ -213,7 +217,8 @@ html.veiled .top{opacity:.6}
   .menu a{font-size:12px;padding:11px 6px;letter-spacing:.1em}
   .top{padding:16px max(4vw,14px)}
 }
-@media(max-width:470px){ .menu a{font-size:11.5px;padding:11px 5px;letter-spacing:.06em} .sig small{font-size:16px} .sig{gap:8px} .sig .mark{width:32px;height:32px} }
+@media(max-width:560px){ .sig small{display:none} }
+@media(max-width:470px){ .menu a{font-size:11.5px;padding:11px 5px;letter-spacing:.06em} .sig{gap:8px} .sig .mark{width:32px;height:32px} .lang{font-size:11.5px}.lang button{padding:9px 4px} }
 @media(max-width:760px){
   .menu a span{display:none}
   .split{top:50%}
@@ -241,6 +246,7 @@ html.veiled .top{opacity:.6}
     <a href="#process" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs">WORKS</a>
     <a href="#antidote">ABOUT</a>
     <a href="#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
   </nav>
 </header>
 
@@ -364,6 +370,25 @@ html.veiled .top{opacity:.6}
 <script>
 {
   /* WORKS 하위메뉴 */
+  /* 언어: 한 번 고르면 사이트 전체에 적용됩니다 */
+  (function(){
+    const KEY='ls-lang';
+    const q=new URLSearchParams(location.search).get('lang');
+    const lang=(q==='ko'||q==='en')?q:(localStorage.getItem(KEY)||'ko');
+    window.LANG=lang; document.documentElement.lang=lang;
+    try{localStorage.setItem(KEY,lang);}catch(e){}
+    const bar=document.querySelector('.lang'); if(!bar) return;
+    bar.querySelectorAll('button[data-lang]').forEach(b=>{
+      b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+      b.addEventListener('click',()=>{
+        if(b.dataset.lang===lang) return;
+        try{localStorage.setItem(KEY,b.dataset.lang);}catch(e){}
+        const u=new URL(location.href); u.searchParams.set('lang',b.dataset.lang);
+        location.href=u.toString();
+      });
+    });
+  })();
+
   const mworks=document.getElementById('mworks'), orbs=document.getElementById('orbs');
   if(mworks&&orbs){
     let ot=null;
