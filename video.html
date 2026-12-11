@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video — 이소윤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+body{min-height:100svh;overflow:hidden}
+.stageV{position:fixed;inset:0;z-index:1;display:grid;place-items:center;background:var(--deep)}
+.stageV video{width:100%;height:100%;object-fit:contain;background:var(--deep);cursor:pointer}
+
+.ui{position:fixed;inset:0;z-index:3;pointer-events:none;
+  font-family:"Cormorant Garamond",serif;font-size:13.3px;letter-spacing:.16em;color:rgb(233 236 223/.62)}
+.ui button,.ui a{pointer-events:auto;appearance:none;background:none;border:0;cursor:pointer;text-decoration:none;
+  font:inherit;letter-spacing:inherit;color:inherit;padding:9px 12px;transition:color .3s ease}
+.ui button:hover,.ui a:hover,.ui button:focus-visible,.ui a:focus-visible{color:var(--paper)}
+.rowTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;
+  justify-content:space-between;padding:14px max(2.4vw,10px)}
+.mid{display:flex;gap:2px}
+
+.info{position:absolute;top:52px;left:max(2.4vw,10px);max-width:min(380px,74vw);pointer-events:none;
+  opacity:0;transform:translateY(-6px);transition:opacity .45s ease,transform .45s ease}
+.info.on{opacity:1;transform:none}
+.info h2{margin:0 0 14px;font-family:"Noto Sans KR","Inter Tight",sans-serif;font-weight:400;font-size:12px;letter-spacing:.06em;color:rgb(233 236 223/.5)}
+.info dl{margin:0 0 20px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;
+  font-family:"Noto Sans KR","Inter Tight",sans-serif;font-size:13px;letter-spacing:0;line-height:1.7}
+.info dt{color:rgb(233 236 223/.5);white-space:nowrap}
+.info dd{margin:0;color:var(--paper)}
+.info p{margin:0 0 20px;font-family:"Noto Sans KR","Inter Tight",sans-serif;font-size:13.5px;
+  letter-spacing:0;line-height:1.85;color:rgb(233 236 223/.8)}
+
+.rowBot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;
+  padding:16px max(2.4vw,10px) 18px}
+.track{pointer-events:auto;position:relative;flex:1;height:14px;display:flex;align-items:center;cursor:pointer}
+.track::before{content:"";position:absolute;left:0;right:0;height:2px;background:rgb(233 236 223/.2)}
+.track i{position:absolute;left:0;height:2px;width:0;background:var(--paper)}
+.time{font-family:"Inter Tight",sans-serif;font-size:12px;letter-spacing:.08em;min-width:4.4em;text-align:right}
+@media(max-width:560px){.ui{font-size:12.4px;letter-spacing:.12em}.ui button,.ui a{padding:9px 7px}}
+</style>
+</head>
+<body>
+
+<div class="stageV"><video id="v" playsinline preload="metadata" autoplay muted loop></video></div>
+
+<div class="ui">
+  <div class="rowTop">
+    <button type="button" id="bInfo">Info</button>
+    <span class="mid">
+      <button type="button" id="bPlay">Pause</button>
+      <button type="button" id="bMute">Unmute</button>
+      <button type="button" id="bFull">Fullscreen</button>
+    </span>
+    <a href="videos.html" id="bClose">Close</a>
+  </div>
+
+  <div class="info" id="info"></div>
+
+  <div class="rowBot">
+    <div class="track" id="track" role="slider" aria-label="Seek" tabindex="0"><i id="fill"></i></div>
+    <span class="time" id="time">0:00</span>
+  </div>
+</div>
+
+<script src="videos.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const id = new URLSearchParams(location.search).get('v');
+  const it = VIDEOS.find(x => x.id === id) || VIDEOS[0];
+  const d  = it[L] || it.ko;
+  const v  = document.getElementById('v');
+
+  document.title = d.title + ' — 이소윤';
+  v.src = it.src; v.poster = it.poster;
+
+  const cr = (d.credits || []).map(([k, n]) => `<dt>${esc(k)}</dt><dd>${esc(n)}</dd>`).join('');
+  document.getElementById('info').innerHTML =
+    `<h2>${L === 'ko' ? '작품 정보' : 'Project info'}</h2>
+     <dl><dt>${L === 'ko' ? '제목' : 'Title'}</dt><dd>${esc(d.title)}</dd>
+         <dt>${L === 'ko' ? '형식' : 'Format'}</dt><dd>${esc(d.format)}</dd>
+         <dt>${L === 'ko' ? '연도' : 'Year'}</dt><dd>${esc(it.year)}</dd></dl>
+     ${d.about ? `<p>${esc(d.about)}</p>` : ''}
+     ${cr ? `<h2>${L === 'ko' ? '크레딧' : 'Credits'}</h2><dl>${cr}</dl>` : ''}`;
+
+  const bInfo = document.getElementById('bInfo'), info = document.getElementById('info');
+  bInfo.onclick = () => { const on = info.classList.toggle('on'); bInfo.textContent = on ? 'Hide' : 'Info'; };
+
+  const bPlay = document.getElementById('bPlay');
+  const toggle = () => { v.paused ? v.play() : v.pause(); };
+  bPlay.onclick = toggle; v.onclick = toggle;
+  v.onplay  = () => bPlay.textContent = 'Pause';
+  v.onpause = () => bPlay.textContent = 'Play';
+
+  const bMute = document.getElementById('bMute');
+  bMute.onclick = () => { v.muted = !v.muted; bMute.textContent = v.muted ? 'Unmute' : 'Mute'; };
+
+  document.getElementById('bFull').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (v.requestFullscreen || v.webkitEnterFullscreen || (()=>{})).call(v);
+  };
+
+  const fill = document.getElementById('fill'), time = document.getElementById('time'), track = document.getElementById('track');
+  const mmss = t => (isFinite(t) ? Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0') : '0:00');
+  v.ontimeupdate = () => {
+    if (v.duration) fill.style.width = (v.currentTime / v.duration * 100) + '%';
+    time.textContent = mmss(v.currentTime);
+  };
+  const seek = e => { const r = track.getBoundingClientRect();
+    if (v.duration) v.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duration; };
+  track.onclick = seek;
+
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    if (e.key === 'Escape' && !document.fullscreenElement) location.href = 'videos.html';
+  });
+})();
+</script>
+</body>
+</html>

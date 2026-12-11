@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Videos — 이소윤</title>
+<meta name="description" content="이소윤 작가의 영상 작업.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}
+.vlayer{position:fixed;inset:0;z-index:1;pointer-events:none}
+.vlayer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .85s ease}
+.vlayer video.on{opacity:1}
+.vlayer::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .85s ease;
+  background:linear-gradient(90deg,rgb(13 29 22/.86),rgb(13 29 22/.42) 52%,rgb(13 29 22/.62))}
+.vlayer.live::after{opacity:1}
+
+.vmain{position:relative;z-index:2;flex:1;display:flex;align-items:center;padding:clamp(20px,6vh,70px) max(4vw,18px)}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist a{display:flex;align-items:center;gap:14px;text-decoration:none;padding:4px 0;
+  font-size:15px;line-height:1.5;letter-spacing:.005em;color:rgb(233 236 223/.55);
+  transition:color .35s ease,opacity .35s ease}
+.vlist .th{display:none;width:72px;height:41px;object-fit:cover;background:var(--deep);opacity:.75}
+.vlist .yr{font-family:"Inter Tight",sans-serif;font-weight:300;font-size:12.5px;opacity:.6}
+.vlist a:hover,.vlist a:focus-visible{color:#fff}
+.vlist.hot a:not(:hover){opacity:.42}
+.vlist li.off{display:none}
+
+.vbar{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:4px;
+  padding:0 max(4vw,18px) clamp(26px,5vh,44px)}
+.vbar button{appearance:none;background:none;border:0;cursor:pointer;
+  font-family:"Cormorant Garamond",serif;font-size:13.3px;letter-spacing:.16em;padding:9px 12px;
+  color:rgb(233 236 223/.5);transition:color .3s ease}
+.vbar button:hover,.vbar button:focus-visible{color:var(--paper)}
+.vbar button[aria-pressed="true"]{color:var(--paper)}
+
+@media(hover:none){
+  .vlist .th{display:block}
+  .vlist a{padding:9px 0;color:rgb(233 236 223/.82)}
+  .vlist.hot a:not(:hover){opacity:1}
+}
+@media(max-width:560px){.vmain{align-items:flex-start;padding-top:8px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="sig" href="index.html"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="Main">
+    <a href="videos.html" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs" aria-current="page">WORKS</a>
+    <a href="index.html#antidote">ABOUT</a>
+    <a href="index.html#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
+  </nav>
+</header>
+
+<div class="orbs" id="orbs" hidden>
+  <nav class="orbwrap" aria-label="Works">
+    <a class="orb" href="exhibitions.html" style="--arc:-26px;--d:150ms"><span>EXHIBITIONS</span></a>
+    <a class="orb" href="paintings.html" style="--arc:-10px;--d:80ms"><span>PAINTINGS</span></a>
+    <a class="orb" href="videos.html" style="--arc:0px;--d:0ms"><span>VIDEOS</span></a>
+    <a class="orb" href="ink.html" style="--arc:-10px;--d:80ms"><span>INK</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-26px;--d:150ms"><span>DRAWINGS</span></a>
+  </nav>
+</div>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<div class="vlayer" id="vlayer" aria-hidden="true"></div>
+
+<main class="vmain">
+  <h1 class="srk">Videos</h1>
+  <ul class="vlist" id="vlist"></ul>
+</main>
+
+<div class="vbar" id="vbar"></div>
+
+<script src="videos.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const layer = document.getElementById('vlayer');
+  const list  = document.getElementById('vlist');
+  const bar   = document.getElementById('vbar');
+
+  layer.innerHTML = VIDEOS.map(v =>
+    `<video data-id="${v.id}" src="${v.src}" poster="${v.poster}" muted loop playsinline preload="none"></video>`).join('');
+
+  list.innerHTML = VIDEOS.map(v => {
+    const d = v[L] || v.ko;
+    return `<li data-cats="${(v.cats||[]).join(' ')}"><a href="video.html?v=${encodeURIComponent(v.id)}" data-id="${v.id}">
+      <img class="th" src="${v.poster}" alt="" loading="lazy" decoding="async" width="72" height="41">
+      <span>${esc(d.title)}</span><span class="yr">${esc(v.year)}</span></a></li>`;
+  }).join('');
+
+  bar.innerHTML = CATEGORIES.map((c,i) =>
+    `<button type="button" data-cat="${c.id}" aria-pressed="${i===0}">${esc(c[L]||c.ko)}</button>`).join('');
+
+  let cur = null;
+  function show(id){
+    if (cur === id) return;
+    layer.querySelectorAll('video').forEach(el => {
+      if (el.dataset.id === id){ el.classList.add('on'); el.play().catch(()=>{}); }
+      else { el.classList.remove('on'); el.pause(); }
+    });
+    cur = id;
+    layer.classList.toggle('live', !!id);
+  }
+  list.addEventListener('pointerover', e => {
+    const a = e.target.closest('a[data-id]'); if (!a) return;
+    list.classList.add('hot'); show(a.dataset.id);
+  });
+  list.addEventListener('pointerleave', () => { list.classList.remove('hot'); show(null); });
+
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-cat]'); if (!b) return;
+    const cat = b.dataset.cat;
+    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    list.querySelectorAll('li').forEach(li => {
+      li.classList.toggle('off', cat !== 'all' && !li.dataset.cats.split(' ').includes(cat));
+    });
+    show(null);
+  });
+})();
+</script>
+</body>
+</html>

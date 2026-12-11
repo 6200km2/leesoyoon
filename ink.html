@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ink — 이소윤</title>
+<meta name="description" content="이소윤 작가의 타투 작업.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Inter+Tight:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.page{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:clamp(14px,3vh,34px) max(4vw,18px) 0}
+.ink{columns:3;column-gap:clamp(14px,1.8vw,26px);margin:0;padding:0}
+.ink figure{margin:0 0 clamp(14px,1.8vw,26px);break-inside:avoid;position:relative;background:var(--deep)}
+.ink video{display:block;width:100%;height:auto;background:var(--deep);
+  filter:saturate(.92) brightness(.97);transition:filter .6s ease}
+.ink figure:hover video,.ink figure.live video{filter:saturate(1) brightness(1.05)}
+@media(max-width:980px){.ink{columns:2}}
+@media(max-width:560px){.ink{columns:1}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="sig" href="index.html"><img class="mark" src="logo.webp" alt="이소윤" width="44" height="44" decoding="async"><small class="en">Lee Soyoon</small></a>
+  <nav class="menu" aria-label="Main">
+    <a href="ink.html" id="mworks" aria-haspopup="true" aria-expanded="false" aria-controls="orbs" aria-current="page">WORKS</a>
+    <a href="index.html#antidote">ABOUT</a>
+    <a href="index.html#contact">CONTACT</a>
+    <span class="lang"><button type="button" data-lang="ko">KO</button><span>/</span><button type="button" data-lang="en">EN</button></span>
+  </nav>
+</header>
+
+<div class="orbs" id="orbs" hidden>
+  <nav class="orbwrap" aria-label="Works">
+    <a class="orb" href="exhibitions.html" style="--arc:-26px;--d:150ms"><span>EXHIBITIONS</span></a>
+    <a class="orb" href="paintings.html" style="--arc:-10px;--d:80ms"><span>PAINTINGS</span></a>
+    <a class="orb" href="videos.html" style="--arc:0px;--d:0ms"><span>VIDEOS</span></a>
+    <a class="orb" href="ink.html" style="--arc:-10px;--d:80ms"><span>INK</span></a>
+    <a class="orb" href="index.html#process" style="--arc:-26px;--d:150ms"><span>DRAWINGS</span></a>
+  </nav>
+</div>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="flow f3"></div><div class="flow f4"></div><div class="flow f5"></div>
+  <div class="flow f1"></div><div class="flow f2"></div>
+  <div class="paper"></div>
+</div>
+
+<main class="page">
+  <h1 class="srk">Ink</h1>
+  <div class="ink" id="grid"></div>
+</main>
+
+<footer class="foot">© 2026 Lee Soyoon</footer>
+
+<script src="ink.js"></script>
+<script src="shell.js"></script>
+<script>
+(function(){
+  const L = window.LANG || 'ko';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const grid = document.getElementById('grid');
+
+  grid.innerHTML = INK.map(k => `<figure>
+    <video src="${k.src}" poster="${k.poster}" width="${k.w}" height="${k.h}"
+           muted loop playsinline preload="none" aria-label="${esc(k[L] || k.ko)}"></video>
+  </figure>`).join('');
+
+  const hoverable = matchMedia('(hover:hover)').matches;
+
+  if (hoverable) {
+    grid.addEventListener('pointerenter', e => {
+      const f = e.target.closest('figure'); if (!f) return;
+      f.querySelector('video').play().catch(()=>{});
+    }, true);
+    grid.addEventListener('pointerleave', e => {
+      const f = e.target.closest('figure'); if (!f) return;
+      const v = f.querySelector('video'); v.pause(); v.currentTime = 0;
+    }, true);
+  } else {
+    // 커서가 없는 기기에서는 화면에 들어온 것이 재생됩니다.
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      const v = en.target.querySelector('video');
+      en.target.classList.toggle('live', en.isIntersecting);
+      if (en.isIntersecting) v.play().catch(()=>{}); else { v.pause(); v.currentTime = 0; }
+    }), { threshold: .55 });
+    grid.querySelectorAll('figure').forEach(f => io.observe(f));
+  }
+})();
+</script>
+</body>
+</html>
