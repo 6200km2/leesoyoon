@@ -20,6 +20,12 @@
  */
 
 const KINDS = ['exhibitions', 'paintings', 'videos', 'ink', 'drawings'];
+
+/* 로그인과 저장에 꼭 있어야 하는 것 */
+const CORE = ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'ADMIN_LOGINS', 'SESSION_SECRET',
+              'REPO_OWNER', 'REPO_NAME', 'REPO_BRANCH'];
+/* 사진·영상 업로드에만 쓰이는 것. 없어도 관리 화면에는 들어갈 수 있습니다. */
+const UPLOAD = ['IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'];
 const SESSION_HOURS = 12;
 const COOKIE = 'ls_session';
 
@@ -211,11 +217,15 @@ async function handleApi(request, env) {
   try {
     /* ── 상태 확인 ── */
     if (path === 'health') {
-      const missing = ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'ADMIN_LOGINS', 'SESSION_SECRET',
-                       'REPO_OWNER', 'REPO_NAME', 'REPO_BRANCH',
-                       'IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT']
-        .filter(k => !env[k]);
-      return json({ ok: missing.length === 0, missing, kv: !!env.STORE });
+      const missing = CORE.filter(k => !env[k]);
+      const missingUploads = UPLOAD.filter(k => !env[k]);
+      return json({
+        ok: missing.length === 0 && !!env.STORE,
+        missing,
+        uploads: missingUploads.length === 0,
+        missingUploads,
+        kv: !!env.STORE
+      });
     }
 
     /* ── 로그인 시작 ── */

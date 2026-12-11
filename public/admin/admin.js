@@ -195,6 +195,7 @@ function viewHome() {
       <div><h1>관리자 홈</h1><p>${esc(S.user.name)}님, 안녕하세요.</p></div>
       <div class="actions"><a class="btn" href="#/works/new/paintings">작품 추가</a></div>
     </div>
+    ${S.uploads === false ? notice('warn', '아직 <b>사진과 영상을 올릴 수 없습니다.</b> ImageKit 설정(' + esc(S.missingUploads.join(', ')) + ')이 끝나면 바로 됩니다. 그때까지 제목과 설명은 자유롭게 쓰고 저장하실 수 있습니다.') : ''}
     ${stale.length ? notice('warn', '다른 곳에서 먼저 바뀐 내용이 있습니다. 게시하기 전에 각 화면에서 <b>새로 읽기</b>를 눌러 확인해 주세요.') : ''}
     ${drafts.length ? notice('warn', `아직 홈페이지에 올라가지 않은 임시저장이 있습니다: <b>${drafts.map(k => KINDS[k].label).join(', ')}</b>`) : ''}
     <div class="cards">${cards}</div>
@@ -420,6 +421,13 @@ function mountUploader(root, kind, it) {
   const drop = $('#drop', root), input = $('#file', root), mlist = $('#mlist', root);
   const isInk = kind === 'ink';
 
+  /* ImageKit 설정 전에는 올리기를 막고 까닭을 적어 둡니다. 이미 올라간 화면은 그대로 보입니다. */
+  if (S.uploads === false) {
+    drop.innerHTML = '<p>사진과 영상은 아직 올릴 수 없습니다</p>' +
+      '<small>ImageKit 설정이 끝나면 바로 됩니다. 그때까지 제목과 설명은 쓰고 저장하실 수 있습니다.</small>';
+    drop.style.opacity = '.7';
+  }
+
   function paint() {
     if (!it.media.length) { mlist.innerHTML = '<p class="empty" style="padding:22px 0">아직 올린 파일이 없습니다.</p>'; return; }
     mlist.innerHTML = it.media.map((m, i) => {
@@ -476,6 +484,7 @@ function mountUploader(root, kind, it) {
   });
 
   let replaceAt = -1;
+  if (S.uploads === false) return;        /* 아래 업로드 연결은 설정이 끝난 뒤에만 */
   $('#pick', root).addEventListener('click', () => { replaceAt = -1; input.click(); });
   input.addEventListener('change', () => { handle([...input.files]); input.value = ''; });
 
@@ -700,7 +709,7 @@ async function probe() {
   const d = await r.json().catch(() => null);
   if (!d) return { state: 'no-backend' };
   if (!d.ok) return { state: 'needs-config', missing: d.missing || [], kv: d.kv };
-  return { state: 'ok' };
+  return { state: 'ok', uploads: d.uploads !== false, missingUploads: d.missingUploads || [] };
 }
 
 function bootPanel(title, lines) {
@@ -722,11 +731,14 @@ function bootPanel(title, lines) {
   }
   if (p.state === 'needs-config') {
     return bootPanel('설정이 조금 남았습니다', `
-      <p style="margin:0 0 12px">서버는 붙었지만 아래 환경변수가 아직 비어 있습니다.
-      Cloudflare Pages → Settings → Variables and Secrets 에 넣고 다시 배포해 주세요.</p>
+      <p style="margin:0 0 12px">서버는 붙었지만 로그인에 꼭 필요한 값이 아직 비어 있습니다.
+      Cloudflare → Settings → Variables and Secrets 에 넣고 다시 배포해 주세요.
+      (ImageKit 값은 없어도 들어올 수 있습니다. 사진 올리기만 안 됩니다.)</p>
       <p style="margin:0 0 12px"><b>${esc((p.missing || []).join(', ') || '없음')}</b>${p.kv ? '' : '<br>그리고 KV 바인딩 <b>STORE</b> 가 연결되어 있지 않습니다.'}</p>
       <p style="margin:0"><a class="btn sm" href="../index.html">사이트로 돌아가기</a></p>`);
   }
+  S.uploads = p.uploads;
+  S.missingUploads = p.missingUploads;
   try {
     const me = await api('../api/me');
     if (!me.user) { location.href = 'login.html'; return; }
