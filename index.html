@@ -363,15 +363,23 @@ html.veiled .top{opacity:.6}
   const mworks=document.getElementById('mworks'), orbs=document.getElementById('orbs');
   if(mworks&&orbs){
     let ot=null;
-    const openOrbs=()=>{clearTimeout(ot);orbs.hidden=false;requestAnimationFrame(()=>orbs.classList.add('on'));mworks.setAttribute('aria-expanded','true');};
-    const shutOrbs=()=>{clearTimeout(ot);orbs.classList.remove('on');mworks.setAttribute('aria-expanded','false');ot=setTimeout(()=>{orbs.hidden=true},620);};
-    const later=()=>{clearTimeout(ot);ot=setTimeout(shutOrbs,170);};
+    const openOrbs=()=>{clearTimeout(ot);ot=null;orbs.hidden=false;requestAnimationFrame(()=>orbs.classList.add('on'));mworks.setAttribute('aria-expanded','true');};
+    const shutOrbs=()=>{clearTimeout(ot);ot=null;orbs.classList.remove('on');mworks.setAttribute('aria-expanded','false');setTimeout(()=>{if(!orbs.classList.contains('on'))orbs.hidden=true},620);};
+    const wrap=orbs.querySelector('.orbwrap');
+    const inRect=(r,x,y,m)=>x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;
     const touch=matchMedia('(hover:none)').matches;
+    /* WORKS나 원 위에 커서가 없으면 곧바로 닫는다 (배경 위에 있어도 닫힘) */
+    const watch=e=>{
+      if(!orbs.classList.contains('on')) return;
+      const keep=inRect(mworks.getBoundingClientRect(),e.clientX,e.clientY,22)
+              || inRect(wrap.getBoundingClientRect(),e.clientX,e.clientY,70);
+      if(keep){clearTimeout(ot);ot=null;}
+      else if(!ot) ot=setTimeout(()=>{ot=null;shutOrbs();},300);
+    };
     if(!touch){
       mworks.addEventListener('mouseenter',openOrbs);
-      mworks.addEventListener('mouseleave',later);
-      orbs.addEventListener('mouseenter',()=>clearTimeout(ot));
-      orbs.addEventListener('mouseleave',later);
+      document.addEventListener('mousemove',watch,{passive:true});
+      document.addEventListener('mouseleave',()=>{clearTimeout(ot);shutOrbs();});
     }
     mworks.addEventListener('focus',openOrbs);
     mworks.addEventListener('click',e=>{ if(!orbs.classList.contains('on')){e.preventDefault(); openOrbs();} });   /* 처음 누르면 열리고, 열린 뒤 누르면 작품 섹션으로 */
