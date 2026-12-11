@@ -11,13 +11,11 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
 
-# 로그인 세션과 임시저장을 담는 공간.
-# Cloudflare 대시보드 → Storage & Databases → KV → Create 로 만든 뒤
-# 거기 나오는 Namespace ID 를 아래 id 에 붙여 넣고 커밋하면 됩니다.
-# (이 값은 비밀 키가 아니라 그냥 식별 번호라 저장소에 있어도 괜찮습니다.)
+# 로그인 세션과 임시저장을 담는 공간 (leesoyoon-admin).
+# 비밀 키가 아니라 식별 번호라서 저장소에 있어도 괜찮습니다.
 [[kv_namespaces]]
 binding = "STORE"
-id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+id = "e110e7a4fbb54f17aa5991aae5fd2efc"
 
 # 비밀 값(GITHUB_CLIENT_SECRET, IMAGEKIT_PRIVATE_KEY 등)은 여기 적지 않습니다.
 # Cloudflare 대시보드의 Settings → Variables and Secrets 에만 넣습니다.
